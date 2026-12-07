@@ -63,6 +63,22 @@ svg path.sk{stroke:var(--skin)}svg rect.sk{fill:var(--skin)}svg .ol{stroke:var(-
 .grid button small{font:12px Assistant,sans-serif;color:var(--mute)}
 .grid button.on{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral) inset}
 .grid button.dyn{border-style:dashed}
+body{padding-bottom:110px}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--teal) 88%,#000);color:#fff}
+.ovc{text-align:center;max-width:min(900px,100%);display:grid;justify-items:center;gap:10px}
+.ov img{max-width:min(320px,70vw);max-height:38vh;border-radius:16px;object-fit:cover;box-shadow:0 10px 30px #0006}
+.ovw{font:700 clamp(40px,min(15vw,22vh),140px)/1 Rubik,Arial,sans-serif;letter-spacing:.06em;overflow-wrap:anywhere}
+.ovw b{color:#3ee08f}
+.ovcap{color:#9dbac0;font-size:13px;margin-top:-4px}
+.ovs{margin:0;font-size:clamp(17px,4vw,22px);color:#cfe6eb}
+.ovb{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin-top:6px}
+.ovb a{color:#cfe6eb}
+.ok-mark{display:block;font-size:clamp(56px,16vw,110px);line-height:1;color:#3ee08f}
+.float{position:fixed;z-index:10;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 24px);
+  background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px 18px;box-shadow:0 8px 24px #0003;
+  font:700 clamp(28px,8vw,46px)/1.1 Rubik,Arial,sans-serif;letter-spacing:.08em;white-space:nowrap;overflow-x:auto}
+.float span{color:var(--mute)}.float span.d{color:var(--ok)}.float span.c{color:var(--coral);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+@media(prefers-reduced-motion:no-preference){.ov:not([hidden]) .ovc{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.9);opacity:0}}}
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .names button{display:grid;justify-items:start;padding:8px 12px;text-align:start;min-height:56px}
 .names b{font:600 18px Rubik,Arial,sans-serif;direction:ltr}.names small{font-size:13px;color:var(--mute)}
@@ -108,7 +124,6 @@ a{color:inherit}
       <div class="meter" aria-hidden="true"><i id="mt"></i></div>
       <ul class="checks" id="ck"></ul>
       <div class="seen" id="seen">—</div>
-      <div id="wordBox" hidden><div class="word" id="word"></div></div>
       <div class="row">
         <button class="pri" id="next">השם הבא</button>
         <button id="rand">שם אקראי</button>
@@ -126,7 +141,7 @@ a{color:inherit}
       <button data-l="0" class="on">קצרים (עד 4 אותיות)</button><button data-l="1">בינוניים (5–6)</button><button data-l="2">ארוכים (7 ומעלה)</button><button data-l="3">כולם</button>
     </div>
     <div class="names" id="grid"></div>
-    <p class="note">מתחת לכל שם מופיע הזמן הטוב ביותר שלך בדפדפן הזה. השמות הם רק מילים לתרגול. אין בדף תמונות או חומרים מהמשחק.</p>
+    <p class="note">מתחת לכל שם מופיע הזמן הטוב ביותר שלך בדפדפן הזה. תמונת הדמות נטענת לפני האיות מ־Elden Ring Wiki באינטרנט, ולא נשמרת בפרויקט. אם תמונה לא מתאימה או לא נטענת, אפשר לשים תמונה משלך בתיקייה images ליד הדף, למשל <code dir="ltr">images/MELINA.jpg</code> (גם png או webp), והיא תוצג במקום. התיקייה לא נשמרת ב־Git.</p>
   </section>
   <section class="card honest">
     <h2>טיפים לאיות שמות</h2>
@@ -145,6 +160,19 @@ a{color:inherit}
     </ul>
   </section>
 </main>
+<div class="ov" id="ov" hidden>
+  <div class="ovc">
+    <img id="ovImg" alt="" hidden referrerpolicy="no-referrer">
+    <small class="ovcap" id="ovCap" hidden></small>
+    <div class="ovw" id="ovWord" dir="ltr"></div>
+    <p class="ovs" id="ovSub"></p>
+    <div class="ovb" id="ovBtns">
+      <button class="pri" id="go">מתחילים לאיית</button>
+      <a id="wiki" target="_blank" rel="noopener">מי זו הדמות?</a>
+    </div>
+  </div>
+</div>
+<div class="float" id="float" dir="ltr" aria-live="polite" hidden></div>
 <script type="module">
 {
 const L = {
@@ -313,12 +341,58 @@ function setTarget(k){
   $('ck').innerHTML=R[k].map(([,h])=>`<li>${h}</li>`).join('');
   $('mt').style.width='0'; renderGrid(); renderWord();
 }
+let phase='intro';
 function renderWord(){
-  $('wordBox').hidden=!word;
-  if(word) $('word').innerHTML=[...word].map((c,i)=>i<wpos?`<b>${c}</b>`:i===wpos?`<u>${c}</u>`:c).join('');
+  const f=$('float'); f.hidden=!word||phase==='intro';
+  if(word) f.innerHTML=[...word].map((c,i)=>`<span class="${i<wpos?'d':i===wpos&&phase==='spell'?'c':''}">${c}</span>`).join('');
 }
+const pretty=w=>w[0]+w.slice(1).toLowerCase();
+const webCache={};
+async function webImg(w){
+  if(w in webCache)return webCache[w];
+  try{
+    const u='https://eldenring.fandom.com/api.php?action=query&generator=search&gsrlimit=1&prop=pageimages&pithumbsize=480&format=json&origin=*&gsrsearch='+encodeURIComponent(pretty(w));
+    const j=await (await fetch(u)).json();
+    const pg=Object.values(j.query?.pages||{})[0];
+    webCache[w]=pg&&pg.thumbnail?{src:pg.thumbnail.source,title:String(pg.title||''),id:pg.pageid}:null;
+  }catch{webCache[w]=null}
+  return webCache[w];
+}
+function loadImg(w){
+  const im=$('ovImg'), cap=$('ovCap'); im.hidden=true; cap.hidden=true;
+  const ext=['jpg','png','webp','jpeg']; let i=0;
+  im.onload=()=>{if(word===w)im.hidden=false};
+  im.onerror=async()=>{
+    if(++i<ext.length){im.src='images/'+w+'.'+ext[i];return}
+    if(i>ext.length){im.hidden=true;cap.hidden=true;return}
+    const r=await webImg(w); if(!r||word!==w||phase!=='intro')return;
+    im.src=r.src; cap.hidden=false; cap.textContent=r.title+' · תמונה מ־Elden Ring Wiki';
+    $('wiki').href='https://eldenring.fandom.com/?curid='+encodeURIComponent(r.id);
+  };
+  im.src='images/'+w+'.'+ext[0];
+}
+let introTimer=0;
+function intro(w){
+  phase='intro'; $('ov').hidden=false; $('ovBtns').hidden=false;
+  $('ovWord').textContent=w; $('ovSub').textContent=w.length+' אותיות. מאייתים ביד אחת, אות אחרי אות.';
+  $('wiki').href='https://eldenring.fandom.com/wiki/Special:Search?query='+encodeURIComponent(pretty(w));
+  loadImg(w); renderWord();
+  clearTimeout(introTimer); introTimer=setTimeout(begin,4000);
+}
+function begin(){
+  if(phase!=='intro')return; clearTimeout(introTimer);
+  $('ov').hidden=true; phase='spell'; t0=performance.now(); hold=0; renderWord();
+}
+function celebrate(w,sec,rec){
+  phase='done'; $('ov').hidden=false; $('ovBtns').hidden=true; $('ovImg').hidden=true; $('ovCap').hidden=true;
+  $('ovWord').innerHTML='<span class="ok-mark">✓</span><b>'+w+'</b>';
+  $('ovSub').textContent=sec+' שניות'+(rec?' · שיא חדש!':'');
+}
+$('go').onclick=begin;
+$('ov').addEventListener('click',e=>{if(e.target===$('ov')&&phase==='intro')begin()});
+document.addEventListener('keydown',e=>{if(phase==='intro'&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();begin()}});
 let t0=0, finTimer=0;
-function startWord(w){clearTimeout(finTimer);word=w;wpos=0;t0=performance.now();setTarget(w[0]);$('seen').textContent='מאייתים: '+w;}
+function startWord(w){clearTimeout(finTimer);word=w;wpos=0;setTarget(w[0]);$('seen').textContent='מאייתים: '+w;intro(w);}
 function pool(){return NAMES.filter(LV[lvl])}
 function nextName(){const p=pool();startWord(p[(p.indexOf(word)+1)%p.length])}
 function randName(){const p=pool();let w;do{w=p[Math.floor(Math.random()*p.length)]}while(p.length>1&&w===word);startWord(w)}
@@ -329,8 +403,8 @@ function nextLetter(){
     const sec=Math.round((performance.now()-t0)/100)/10, w=word;
     const rec=!best[w]||sec<best[w]; if(rec){best[w]=sec;try{localStorage.setItem('aslNameBest',JSON.stringify(best))}catch{}}
     $('seen').textContent='כל הכבוד! איית את '+w+' ב־'+sec+' שניות'+(rec?', שיא חדש!':'.');
-    renderWord(); renderGrid(); done=true;
-    finTimer=setTimeout(()=>{if(word===w)randName()},2600);
+    renderWord(); renderGrid(); done=true; celebrate(w,sec,rec);
+    finTimer=setTimeout(()=>{if(word===w)randName()},2400);
     return;
   }
   setTarget(word[wpos]);
@@ -338,12 +412,13 @@ function nextLetter(){
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startWord(b.dataset.w)});
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=+b.dataset.l;for(const x of $('lvl').children)x.classList.toggle('on',x===b);if(!pool().includes(word))nextName();else renderGrid()});
 $('next').onclick=nextName;
-$('skip').onclick=()=>{if(word&&wpos<word.length)nextLetter()};
+$('skip').onclick=()=>{if(word&&phase==='spell'&&wpos<word.length)nextLetter()};
 $('rand').onclick=randName;
 $('wf').addEventListener('submit',e=>{e.preventDefault();const w=$('wi').value.toUpperCase().replace(/[^A-Z]/g,'');if(w)startWord(w)});
 startWord(NAMES[0]);
 
 function show(k,res,hand){
+  if(phase!=='spell'){hold=0;$('mt').style.width='0';return}
   const lis=$('ck').children;
   res.forEach((r,i)=>{if(lis[i])lis[i].className=hand?(r.ok?'y':'n'):''});
   const b=$('badge'); b.hidden=false;
