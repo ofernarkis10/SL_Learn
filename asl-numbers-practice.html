@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תרגול מספרים ASL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Assistant:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient coach beside a mirror, short and encouraging.
+   IDEA: a practice mirror with a flash card pinned to its frame.
+   PICTURE: the live camera with the hand skeleton drawn on it, the big target letter beside it.
+   COLOUR and TYPE: deep teal field, white cards, coral accent; green only for "correct". Rubik + Assistant.
+   LAYOUT: camera and card side by side, letter grid under them; stacks on narrow screens. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef4f5,#0a1f25);--card:light-dark(#fff,#12313a);--ink:light-dark(#0d2b33,#e6f1f3);
+--mute:light-dark(#4d6a71,#9dbac0);--teal:#0f5566;--coral:#ff6b57;--ok:#17945a;--bad:#c8402f;--line:light-dark(#d5e2e5,#24474f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Rubik,Arial,sans-serif}
+header{background:var(--teal);color:#fff;padding:22px max(4vw,16px) 26px}
+header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1;text-wrap:balance}
+header .back{display:inline-block;color:#cfe6eb;font-size:15px;margin-bottom:6px}
+header p{margin:6px 0 0;max-width:70ch;color:#cfe6eb}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid;gap:20px}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.cam{position:relative;aspect-ratio:4/3;background:#06161a;border-radius:14px;overflow:hidden}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e6f1f3;padding:24px;font-size:18px}
+.cam .msg button{margin-top:12px}
+[hidden]{display:none!important}
+.badge{position:absolute;top:12px;inset-inline-start:12px;padding:6px 14px;border-radius:999px;font-weight:600;background:#0008;color:#fff}
+.badge.ok{background:var(--ok)}.badge.bad{background:var(--bad)}
+.target{display:flex;gap:16px;align-items:center}
+.big{font-size:clamp(84px,12vw,128px);line-height:1;font-weight:700;color:var(--coral);min-width:1.1em;text-align:center}
+.target h2{margin:0;font-size:22px}
+.desc{margin:6px 0 0;color:var(--ink)}
+.note{color:var(--mute);font-size:15px;margin:6px 0 0}
+.meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:14px 0 6px}
+.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .12s}
+ul.checks{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:16px}
+ul.checks li::before{content:"○";display:inline-block;width:1.4em;color:var(--mute)}
+ul.checks li.y::before{content:"✓";color:var(--ok);font-weight:700}
+ul.checks li.n::before{content:"✗";color:var(--bad);font-weight:700}
+.seen{margin-top:10px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);direction:ltr;text-transform:uppercase;width:12em}
+.pic{margin:0;flex:none;width:clamp(110px,14vw,150px);text-align:center}.pic svg{width:100%;height:auto;display:block}
+.pic figcaption{font-size:13px;color:var(--mute)}
+.target{flex-wrap:wrap}
+:root{--skin:light-dark(#f1cfb3,#e2b896);--skin2:light-dark(#dcae8c,#c9976f);--hl:light-dark(#3a2a22,#2a1a12)}
+svg path.sk{stroke:var(--skin)}svg rect.sk{fill:var(--skin)}svg .ol{stroke:var(--hl)}svg path.fd{stroke:var(--skin2)}svg .mv{stroke:var(--coral);stroke-width:6;fill:none}
+.grid svg{width:44px;height:46px;margin:2px auto 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;direction:ltr}
+.grid button{padding:4px 0;display:grid;font-family:Rubik,Arial,sans-serif;font-size:22px;line-height:1.1}
+.grid button small{font:12px Assistant,sans-serif;color:var(--mute)}
+.grid button.on{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral) inset}
+.grid button.dyn{border-style:dashed}
+.word{direction:ltr;font-family:Rubik,Arial,sans-serif;font-size:28px;letter-spacing:.12em;margin-top:8px}
+.word b{color:var(--ok)}.word u{color:var(--coral);text-decoration-thickness:3px}
+.honest{font-size:15px;color:var(--mute)}
+.honest h2{font-size:18px;color:var(--ink);margin:0 0 6px}
+.honest ul{margin:0;padding-inline-start:1.2em}
+a{color:inherit}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">→ כל התרגולים</a>
+  <h1>מספרים 0–10 ב־ASL מול המצלמה</h1>
+  <p>בוחרים מספר, מראים אותו למצלמה ביד אחת, והדף בודק בזמן אמת את צורת היד ומסמן מה עוד צריך לתקן. הכול רץ במחשב שלך, הווידאו לא נשלח לשום מקום.</p>
+</header>
+<main>
+  <div class="top">
+    <section class="card">
+      <div class="cam">
+        <video id="vid" playsinline muted></video>
+        <canvas id="cv"></canvas>
+        <div class="msg" id="msg"><div>טוען את מודל זיהוי היד…<br><span class="note" style="color:#9dbac0">בפעם הראשונה זה יכול לקחת כמה שניות</span></div></div>
+        <span class="badge" id="badge" hidden></span>
+      </div>
+      <p class="note">טיפ: יד אחת בפריים, תאורה טובה מלפנים, כף היד בגובה הכתף ובמרחק של כ־50 ס״מ מהמצלמה. התמונה מוצגת כמו מראה.</p>
+    </section>
+    <section class="card" aria-live="polite">
+      <div class="target">
+        <div class="big" id="tl">0</div>
+        <figure class="pic"><div id="pic"></div><figcaption>שרטוט סכמטי, כמו במראה</figcaption></figure>
+        <div>
+          <h2 id="tt">המספר 0</h2>
+          <p class="desc" id="td"></p>
+          <p class="note" id="tn"></p>
+        </div>
+      </div>
+      <div class="meter" aria-hidden="true"><i id="mt"></i></div>
+      <ul class="checks" id="ck"></ul>
+      <div class="seen" id="seen">—</div>
+      <div id="wordBox" hidden><div class="word" id="word"></div></div>
+      <div class="row">
+        <button class="pri" id="next">המספר הבא</button>
+        <button id="rand">מספר אקראי</button>
+        <button id="skip">דלג</button>
+      </div>
+      <form class="row" id="wf">
+        <input id="wi" placeholder="2026" maxlength="12" inputmode="numeric" aria-label="מספר לתרגול, ספרה אחרי ספרה">
+        <button type="submit">תרגל מספר ארוך</button>
+      </form>
+    </section>
+  </div>
+  <section class="card">
+    <h2 style="margin:0 0 10px;font-size:20px">בחירת מספר</h2>
+    <div class="grid" id="grid"></div>
+    <p class="note">השרטוטים סכמטיים ומוצגים כמו במראה (יד ימין). המספר הקטן מתחת לכל כפתור הוא כמה פעמים הצלחת אותו בדפדפן הזה. מסגרת מקווקוות: סימן עם תנועה.</p>
+  </section>
+  <section class="card honest">
+    <h2>מה הדף יודע ומה לא</h2>
+    <ul>
+      <li>הבדיקה מבוססת כללים פשוטים על 21 נקודות של היד (MediaPipe). היא טובה במספרים 1 עד 5 ובמספרים 6 עד 9, שבהם ברור איזו אצבע נוגעת באגודל.</li>
+      <li>ב־ASL המספרים 1 עד 5 מסמנים כשגב היד פונה החוצה וכף היד אליך, ו־6 עד 9 כשכף היד פונה החוצה. הדף לא בודק לאן כף היד פונה, אז שים לב לזה בעצמך. ב־10 יש תנועה של ניעור קל, והדף בודק רק את צורת היד.</li>
+      <li>"נכון" כאן אומר שהצורה הכללית תואמת, לא שהסימון מושלם. כדאי להשוות גם למקור אמין, למשל <a href="https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm" target="_blank" rel="noopener">דף המספרים של Lifeprint</a>.</li>
+      <li>צריך חיבור לאינטרנט כדי לטעון את המודל בפעם הראשונה, ודפדפן Chrome או Edge.</li>
+    </ul>
+  </section>
+</main>
+<script type="module">
+{
+const L = {
+  0:['כל קצות האצבעות נוגעים באגודל ויוצרים עיגול, כמו האות O.'],
+  1:['האצבע המורה זקופה, שאר האצבעות מקופלות והאגודל מעליהן.','כף היד פונה אליך.'],
+  2:['המורה והאמה זקופות ופרושות, האגודל על הקמיצה.','כף היד פונה אליך.'],
+  3:['האגודל, המורה והאמה פתוחים. הקמיצה והזרת מקופלות.','כף היד פונה אליך. שים לב: ב־ASL שלוש מתחיל באגודל.'],
+  4:['ארבע אצבעות זקופות ופרושות, האגודל מקופל לרוחב כף היד.','כף היד פונה אליך.'],
+  5:['כל חמש האצבעות פתוחות ופרושות.','כף היד פונה אליך.'],
+  6:['קצה האגודל נוגע בקצה הזרת. המורה, האמה והקמיצה זקופות.','כף היד פונה החוצה. אותה צורה כמו W.'],
+  7:['קצה האגודל נוגע בקצה הקמיצה. המורה, האמה והזרת זקופות.','כף היד פונה החוצה.'],
+  8:['קצה האגודל נוגע בקצה האמה. המורה, הקמיצה והזרת זקופות.','כף היד פונה החוצה.'],
+  9:['קצה האגודל נוגע בקצה המורה. האמה, הקמיצה והזרת זקופות.','כף היד פונה החוצה. אותה צורה כמו F.'],
+  10:['אגרוף עם אגודל זקוף כלפי מעלה, ומנערים את היד קלות מצד לצד.','הדף בודק רק את הצורה, לא את התנועה.',1]
+};
+const KEYS = Object.keys(L);
+const $ = id => document.getElementById(id);
+const store = (() => { try { return JSON.parse(localStorage.getItem('aslNumWins') || '{}'); } catch { return {}; } })();
+const save = () => { try { localStorage.setItem('aslNumWins', JSON.stringify(store)); } catch {} };
+
+// ---------- geometry ----------
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const len=a=>Math.hypot(a[0],a[1],a[2]), nrm=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const ang=(a,b,c)=>{const u=sub(a,b),v=sub(c,b);return Math.acos(Math.max(-1,Math.min(1,dot(u,v)/((len(u)*len(v))||1))))*180/Math.PI};
+const FING=[null,[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]];
+
+function features(world, img){
+  const W = world.map(p=>[p.x,p.y,p.z]);
+  const I = img.map(p=>[p.x,p.y,p.z]);
+  const o=W[0], scale=len(sub(W[9],o));
+  const ey=nrm(sub(W[9],o)); let xr=sub(W[17],W[5]);
+  const ex=nrm(sub(xr,ey.map(v=>v*dot(xr,ey))));
+  const loc=p=>{const d=sub(p,o);return[dot(d,ex)/scale,dot(d,ey)/scale]};
+  const P=W.map(loc), x0=P[5][0], x1=P[17][0]||1;
+  const X=i=>(P[i][0]-x0)/((x1-x0)||1), Y=i=>P[i][1];
+  const d=(a,b)=>len(sub(W[a],W[b]))/scale;
+  const flex=[0], mcpFlex=[0], tipPip=[0];
+  for(let f=1;f<=4;f++){const [m,p,q,t]=FING[f];
+    const a1=180-ang(W[0],W[m],W[p]), a2=180-ang(W[m],W[p],W[q]), a3=180-ang(W[p],W[q],W[t]);
+    flex[f]=a1+a2+a3; mcpFlex[f]=a1; tipPip[f]=a2+a3;}
+  const straight=f=>flex[f]<60, folded=f=>flex[f]>100;
+  const hv=[I[9][0]-I[0][0],I[9][1]-I[0][1]];
+  const iv=[I[8][0]-I[5][0],I[8][1]-I[5][1]];
+  return {X,Y,d,flex,mcpFlex,tipPip,straight,folded,
+    tx:X(4), ty:Y(4),
+    up: -hv[1] > Math.abs(hv[0])*0.6,
+    side: Math.abs(iv[0]) > Math.abs(iv[1])*1.1,
+    idxDown: iv[1] > Math.abs(iv[0])*0.5,
+    thumbTop: [5,6,7,8,9,10,12,13,16,17,20].every(i=>I[4][1]<I[i][1]),
+    thumbFront: I[4][2] < (I[6][2]+I[10][2])/2 - 0.005,
+    gap: d(8,12)/(d(5,9)||1)};
+}
+
+// ---------- rules: [test, hint] ----------
+const st=(...fs)=>[f=>fs.every(i=>f.straight(i)), fs.length>1?'ה'+fs.map(nm).join(', ה')+' ישרות':'ה'+nm(fs[0])+' ישרה'];
+const fo=(...fs)=>[f=>fs.every(i=>f.folded(i)), fs.length>1?'ה'+fs.map(nm).join(', ה')+' מקופלות':'ה'+nm(fs[0])+' מקופלת'];
+function nm(i){return ['','מורה','אמה','קמיצה','זרת'][i]}
+const UP=[f=>f.up,'היד זקופה, האצבעות כלפי מעלה'];
+const TOUCH=(a,n)=>[f=>f.d(4,a)<0.36,'קצה האגודל נוגע בקצה ה'+n];
+const IN=[f=>f.tx>-0.45,'האגודל צמוד, לא פתוח הצידה'], OUT=[f=>f.tx<-0.45,'האגודל פתוח הצידה'];
+const R = {
+  0:[[f=>!f.straight(1)&&!f.straight(2),'האצבעות מעוקלות'],[f=>f.d(4,8)<0.32,'קצה המורה נוגע באגודל'],[f=>f.d(4,12)<0.45,'גם האמה קרובה לאגודל']],
+  1:[st(1),fo(2,3,4),IN,UP],
+  2:[st(1,2),fo(3,4),[f=>f.gap>1.4,'המורה והאמה פרושות'],IN,UP],
+  3:[st(1,2),fo(3,4),OUT,UP],
+  4:[st(1,2,3,4),[f=>f.gap>1.3,'האצבעות פרושות'],[f=>f.tx>-0.2,'האגודל מקופל לרוחב כף היד'],UP],
+  5:[st(1,2,3,4),[f=>f.gap>1.3,'האצבעות פרושות'],OUT,UP],
+  6:[st(1,2,3),[f=>!f.straight(4),'הזרת מתכופפת אל האגודל'],TOUCH(20,'זרת'),UP],
+  7:[st(1,2,4),[f=>!f.straight(3),'הקמיצה מתכופפת אל האגודל'],TOUCH(16,'קמיצה'),UP],
+  8:[st(1,3,4),[f=>!f.straight(2),'האמה מתכופפת אל האגודל'],TOUCH(12,'אמה'),UP],
+  9:[st(2,3,4),[f=>!f.straight(1),'המורה מתכופפת אל האגודל'],TOUCH(8,'מורה')],
+  10:[fo(1,2,3,4),[f=>f.thumbTop,'האגודל זקוף כלפי מעלה, מעל האגרוף']]
+};
+const evalL=(k,f)=>R[k].map(([t,h])=>{let ok=false;try{ok=!!t(f)}catch{}return{ok,h}});
+
+// ---------- hand drawings (schematic, mirror view of a right hand) ----------
+const FB=[[72,122,66,17],[92,120,74,18],[112,122,68,17],[130,128,52,15]];
+const cap=(d,w,c='sk')=>`<path d="${d}" class="ol" stroke-width="${w+5}"/><path d="${d}" class="${c}" stroke-width="${w}"/>`;
+function finger(i,s){
+  const [x,y,l,w]=FB[i]; if(!s)return '';
+  const t=s[0], a=(s[1]||0)*Math.PI/180;
+  if(t==='s') return cap(`M${x} ${y+6}L${(x+l*Math.sin(a)).toFixed(1)} ${(y-l*Math.cos(a)).toFixed(1)}`,w);
+  if(t==='c') return cap(`M${x} ${y+8}L${x} ${y-12}`,w,'fd');
+  if(t==='b') return cap(`M${x} ${y+6}L${x} ${y-26}L${x+2} ${y-8}`,w,'fd');
+  if(t==='h') return cap(`M${x} ${y+6}L${x} ${y-34}L${x+14} ${y-26}`,w);
+  if(t==='l') return cap(`M${x} ${y+6}L${x-6} ${y-34}L${x-12} ${y-8}`,w);
+  return '';
+}
+const TH={side:[52,160,56,124],across:[80,178,114,152],high:[76,160,112,130],out:[40,170,16,140],par:[46,160,36,118],
+  between:[66,150,92,112],mid:[66,152,90,126],idx:[56,156,66,130],m:[90,160,121,98],n:[80,156,102,98],t:[66,150,82,98],pk:[86,178,128,124],rg:[80,172,110,122],md:[74,168,92,118],up:[50,168,40,74]};
+const POSE={
+  A:{f:['c','c','c','c'],t:'side'},B:{f:[['s',-3],['s',0],['s',3],['s',6]],t:'across'},
+  D:{f:[['s',0],'c','c','c'],t:'mid'},E:{f:['b','b','b','b'],t:'across',back:1},
+  F:{f:['l',['s',-4],['s',6],['s',14]],t:'idx',back:1},G:{f:[['s',0],'c','c','c'],t:'par',r:-90},
+  H:{f:[['s',-2],['s',1],'c','c'],t:'across',r:-90},I:{f:['c','c','c',['s',4]],t:'across'},
+  J:{f:['c','c','c',['s',4]],t:'across',mv:'M150 52C160 100 140 128 108 112'},
+  K:{f:[['s',-10],['s',14],'c','c'],t:'between'},L:{f:[['s',0],'c','c','c'],t:'out'},
+  M:{f:['c','c','c','c'],t:'m',back:1},N:{f:['c','c','c','c'],t:'n',back:1},
+  P:{f:[['s',-10],['s',14],'c','c'],t:'between',r:150},Q:{f:[['s',0],'c','c','c'],t:'par',r:175},
+  R:{f:[['s',-4],['s',10],'c','c'],t:'across',cross:1},S:{f:['c','c','c','c'],t:'high'},
+  T:{f:['c','c','c','c'],t:'t',back:1},U:{f:[['s',-1],['s',1],'c','c'],t:'across'},
+  V:{f:[['s',-14],['s',12],'c','c'],t:'across'},W:{f:[['s',-16],['s',0],['s',15],'c'],t:'across'},
+  X:{f:['h','c','c','c'],t:'across'},Y:{f:['c','c','c',['s',24]],t:'out'},
+  Z:{f:[['s',0],'c','c','c'],t:'across',mv:'M86 14H122L86 44H122'},
+  1:{f:[['s',0],'c','c','c'],t:'across'},2:{f:[['s',-14],['s',12],'c','c'],t:'across'},
+  3:{f:[['s',-12],['s',10],'c','c'],t:'out'},4:{f:[['s',-14],['s',-4],['s',6],['s',16]],t:'across'},
+  5:{f:[['s',-14],['s',-4],['s',6],['s',16]],t:'out'},6:{f:[['s',-16],['s',0],['s',15],'c'],t:'pk'},
+  7:{f:[['s',-16],['s',-4],'c',['s',22]],t:'rg'},8:{f:[['s',-18],'c',['s',8],['s',20]],t:'md'},
+  9:{f:['l',['s',-4],['s',6],['s',14]],t:'idx',back:1},
+  10:{f:['c','c','c','c'],t:'up',mv:'M10 40l-12 8 12 8M190 40l12 8-12 8M4 48H196'}
+};
+function handSVG(k){
+  k=String(k); if(k==='0')k='O';
+  let body='';
+  const palm=`<rect x="56" y="112" width="88" height="96" rx="22" class="ol" stroke-width="5"/><rect x="56" y="112" width="88" height="96" rx="22" class="sk"/><path d="M68 206V236M132 206V236" class="ol" stroke-width="5"/><rect x="68" y="200" width="64" height="40" class="sk"/>`;
+  if(k==='C'||k==='O'){
+    const tip=k==='C'?'M70 196C34 186 30 156 44 138':'M70 196C34 186 28 140 56 118';
+    const fing=k==='C'?'M118 132C120 60 46 46 40 96':'M118 132C122 62 50 48 56 112';
+    body=palm+cap(fing,44)+cap(tip,20);
+    return wrap(body,0,'');
+  }
+  const p=POSE[k], th=TH[p.t], thumb=cap(`M64 190L${th[0]} ${th[1]}L${th[2]} ${th[3]}`,20);
+  const fs=p.f.map((s,i)=>finger(i,s));
+  if(p.cross){const t=fs[0];fs[0]=fs[1];fs[1]=t}
+  body=palm+(p.back?thumb:'')+fs.join('')+(p.back?'':thumb);
+  return wrap(body,p.r||0,p.mv?`<path d="${p.mv}" class="mv" marker-end="url(#ah${k})"/>`:'' ,k);
+}
+function wrap(body,r,mv,k){
+  return `<svg viewBox="-30 -20 260 270" role="img" aria-label="שרטוט צורת היד"><defs><marker id="ah${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b57"/></marker></defs><g transform="rotate(${r} 100 150)" stroke-linecap="round" stroke-linejoin="round" fill="none">${body}</g>${mv}</svg>`;
+}
+
+// ---------- state & UI ----------
+let target='A', word='', wpos=0, hold=0, done=false, frames=0;
+const HOLD=14;
+function renderGrid(){
+  $('grid').innerHTML=KEYS.map(k=>`<button data-k="${k}" class="${k===target?'on':''} ${L[k][2]?'dyn':''}" aria-label="מספר ${k}">${handSVG(k)}${k}<small>${store[k]||0}</small></button>`).join('');
+}
+function setTarget(k){
+  target=k; hold=0; done=false;
+  $('tl').textContent=k; $('pic').innerHTML=handSVG(k); $('tt').textContent='המספר '+k;
+  $('td').textContent=L[k][0]; $('tn').textContent=L[k][1]||'';
+  $('ck').innerHTML=R[k].map(([,h])=>`<li>${h}</li>`).join('');
+  $('mt').style.width='0'; renderGrid(); renderWord();
+}
+function renderWord(){
+  $('wordBox').hidden=!word;
+  if(word) $('word').innerHTML=[...word].map((c,i)=>i<wpos?`<b>${c}</b>`:i===wpos?`<u>${c}</u>`:c).join('');
+}
+function nextLetter(){
+  if(word){ wpos++; if(wpos>=word.length){ $('seen').textContent='כל הכבוד! סימנת את '+word+' עד הסוף.'; word=''; wpos=0; renderWord(); return; } setTarget(word[wpos]); return; }
+  setTarget(KEYS[(KEYS.indexOf(String(target))+1)%KEYS.length]);
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b){word='';setTarget(b.dataset.k)}});
+$('next').onclick=()=>{word='';nextLetter()};
+$('skip').onclick=nextLetter;
+$('rand').onclick=()=>{word='';let k;do{k=KEYS[Math.floor(Math.random()*KEYS.length)]}while(k===target);setTarget(k)};
+$('wf').addEventListener('submit',e=>{e.preventDefault();const w=$('wi').value.replace(/[^0-9]/g,'');if(!w)return;word=w;wpos=0;setTarget(w[0]);$('seen').textContent='מסמנים ספרה אחרי ספרה: '+w});
+setTarget('0');
+
+function show(k,res,hand){
+  const lis=$('ck').children;
+  res.forEach((r,i)=>{if(lis[i])lis[i].className=hand?(r.ok?'y':'n'):''});
+  const b=$('badge'); b.hidden=false;
+  if(!hand){b.className='badge';b.textContent='לא רואה יד';hold=0;$('mt').style.width='0';return}
+  const all=res.every(r=>r.ok);
+  hold=all?hold+1:Math.max(0,hold-2);
+  $('mt').style.width=Math.min(100,hold/HOLD*100)+'%';
+  if(done){b.className='badge ok';b.textContent='נכון ✓';return}
+  if(hold>=HOLD){
+    done=true; store[k]=(store[k]||0)+1; save(); renderGrid();
+    b.className='badge ok'; b.textContent='נכון ✓';
+    $('seen').textContent='מצוין! '+k+' זוהה.';
+    setTimeout(()=>{if(done&&target===k)nextLetter()},1300);
+    return;
+  }
+  b.className='badge '+(all?'ok':'bad'); b.textContent=all?'מחזיקים…':'עוד לא';
+}
+
+// ---------- camera + MediaPipe ----------
+const vid=$('vid'), cv=$('cv'), cx=cv.getContext('2d');
+const EDGES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function draw(lm,good){
+  cv.width=vid.videoWidth; cv.height=vid.videoHeight;
+  cx.clearRect(0,0,cv.width,cv.height); if(!lm)return;
+  cx.lineWidth=Math.max(3,cv.width/180); cx.strokeStyle=good?'#3ee08f':'#ffffffcc';
+  cx.beginPath(); for(const[a,b]of EDGES){cx.moveTo(lm[a].x*cv.width,lm[a].y*cv.height);cx.lineTo(lm[b].x*cv.width,lm[b].y*cv.height)} cx.stroke();
+  cx.fillStyle='#ff6b57'; for(const p of lm){cx.beginPath();cx.arc(p.x*cv.width,p.y*cv.height,cx.lineWidth*1.3,0,7);cx.fill()}
+}
+function fail(html){$('msg').hidden=false;$('msg').innerHTML='<div>'+html+'</div>'}
+async function start(){
+  let vision;
+  try{
+    vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+  }catch(e){fail('לא הצלחתי לטעון את ספריית זיהוי היד.<br>בדוק חיבור לאינטרנט ורענן את הדף.');return}
+  let lmk;
+  try{
+    const fs=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:0.6,minTrackingConfidence:0.5});
+    try{lmk=await vision.HandLandmarker.createFromOptions(fs,opts('GPU'))}catch{lmk=await vision.HandLandmarker.createFromOptions(fs,opts('CPU'))}
+  }catch(e){fail('טעינת המודל נכשלה.<br>רענן את הדף ונסה שוב.');return}
+  $('msg').innerHTML='<div>מפעיל את המצלמה…<br><span class="note" style="color:#9dbac0">אם הדפדפן שואל, אשר גישה למצלמה</span></div>';
+  let busy=false, running=false;
+  const go=async()=>{
+    if(busy||running)return; busy=true;
+    try{
+      const s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:720},facingMode:'user'},audio:false});
+      vid.srcObject=s; await vid.play(); $('msg').hidden=true; running=true; loop(lmk);
+    }catch(e){busy=false;fail('אין גישה למצלמה.<br>אשר גישה בסמל המנעול/המצלמה בשורת הכתובת ורענן.<br><span class="note" style="color:#9dbac0">'+String(e.name||'')+'</span><br><button class="pri" id="camBtn">ניסיון נוסף</button>');$('camBtn').onclick=go}
+  };
+  go();
+}
+function loop(lmk){
+  let last=-1;
+  const tick=()=>{
+    if(vid.readyState>=2&&vid.currentTime!==last){
+      last=vid.currentTime;
+      const r=lmk.detectForVideo(vid,performance.now());
+      const hand=r.landmarks&&r.landmarks.length&&r.worldLandmarks&&r.worldLandmarks.length;
+      let res=R[target].map(([,h])=>({ok:false,h}));
+      if(hand){
+        const f=features(r.worldLandmarks[0],r.landmarks[0]);
+        res=evalL(target,f);
+        if(!done&&++frames%6===0){
+          const hits=KEYS.filter(k=>evalL(k,f).every(x=>x.ok));
+          $('seen').textContent=hits.length?'הצורה נראית כמו: '+hits.join(' / '):'הצורה עדיין לא תואמת אף מספר';
+        }
+      }else if(!done&&++frames%6===0) $('seen').textContent='—';
+      draw(hand?r.landmarks[0]:null,hand&&res.every(x=>x.ok));
+      show(target,res,!!hand);
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+start();
+}
+</script>
+</body>
+</html>
