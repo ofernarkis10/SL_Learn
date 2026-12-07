@@ -138,10 +138,15 @@
       rig.fingers[0].joints[0].rotation.z = -6 * D;
     }
     const [dx, dy, dz, mcp, ip] = p.t;
-    rig.cmc.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz).normalize());
+    const dir = new THREE.Vector3(dx, dy, dz).normalize();
+    rig.cmc.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    // the thumb bends toward the pinky side and into the palm, whatever way its base points
+    const axis = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(1, -0.15, -0.7).normalize());
+    if (axis.lengthSq() < 1e-4) axis.set(0, 0, 1);
+    axis.normalize().applyQuaternion(rig.cmc.quaternion.clone().invert());
     rig.thumb.joints[0].rotation.set(0, 0, 0);
-    rig.thumb.joints[1].rotation.set(mcp * D, 0, 0);
-    rig.thumb.joints[2].rotation.set(ip * D, 0, 0);
+    rig.thumb.joints[1].quaternion.setFromAxisAngle(axis, mcp * D);
+    rig.thumb.joints[2].quaternion.setFromAxisAngle(axis, ip * D);
     rig.pose.rotation.set(p.r[0] * D, p.r[1] * D, p.r[2] * D);
     rig.pose.position.set(p.o[0], p.o[1], 0);
   }
