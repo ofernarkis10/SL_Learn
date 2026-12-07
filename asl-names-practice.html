@@ -128,7 +128,6 @@ a{color:inherit}
       <div class="seen" id="seen">—</div>
       <div class="row">
         <button class="pri" id="next">השם הבא</button>
-        <button id="rand">שם אקראי</button>
         <button id="skip">דלג על אות</button>
       </div>
       <form class="row" id="wf">
@@ -396,8 +395,14 @@ document.addEventListener('keydown',e=>{if(phase==='intro'&&(e.key==='Enter'||e.
 let t0=0, finTimer=0;
 function startWord(w){clearTimeout(finTimer);word=w;wpos=0;setTarget(w[0]);$('seen').textContent='מאייתים: '+w;intro(w);}
 function pool(){return NAMES.filter(LV[lvl])}
-function nextName(){const p=pool();startWord(p[(p.indexOf(word)+1)%p.length])}
-function randName(){const p=pool();let w;do{w=p[Math.floor(Math.random()*p.length)]}while(p.length>1&&w===word);startWord(w)}
+let bag=[];
+function randName(){
+  const p=pool();
+  bag=bag.filter(w=>p.includes(w));
+  if(!bag.length){bag=p.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag.length>1&&bag[bag.length-1]===word)bag.unshift(bag.pop())}
+  startWord(bag.pop());
+}
+const nextName=randName;
 function nextLetter(){
   if(!word)return;
   wpos++;
@@ -412,12 +417,11 @@ function nextLetter(){
   setTarget(word[wpos]);
 }
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startWord(b.dataset.w)});
-$('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=+b.dataset.l;for(const x of $('lvl').children)x.classList.toggle('on',x===b);if(!pool().includes(word))nextName();else renderGrid()});
+$('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=+b.dataset.l;for(const x of $('lvl').children)x.classList.toggle('on',x===b);bag=[];randName()});
 $('next').onclick=nextName;
 $('skip').onclick=()=>{if(word&&phase==='spell'&&wpos<word.length)nextLetter()};
-$('rand').onclick=randName;
 $('wf').addEventListener('submit',e=>{e.preventDefault();const w=$('wi').value.toUpperCase().replace(/[^A-Z]/g,'');if(w)startWord(w)});
-startWord(NAMES[0]);
+randName();
 
 function show(k,res,hand){
   if(phase!=='spell'){hold=0;$('mt').style.width='0';return}
