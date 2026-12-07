@@ -1,4 +1,4 @@
-/* hand3d.js — a simple 3D right hand for ASL letters and numbers, built with three.js (global THREE).
+/* hand3d.js — a 3D right hand (the MIT-licensed WebXR generic-hand glTF model, posed bone by bone; a simple built-in hand if it cannot load) for ASL letters and numbers, built with three.js (global THREE).
    Mirror view: the palm faces the viewer and the thumb is on the left, as the learner sees their own hand in the camera.
    Left-handed learners (asked once, stored in localStorage 'aslHand') get the same hand mirrored.
    Hand3D.viewer(el) -> {show(key)}: a rotatable view (drag to turn, double-click to reset).
@@ -13,14 +13,14 @@
   const FIST = [[88, 100, 55, 0], [90, 100, 55, 0], [90, 100, 55, 0], [88, 100, 55, 0]];
   const UP = [0, 4, 2, 0], CURL = [88, 100, 55, 0];
   const P = {
-    A: { f: FIST, t: [-0.05,1,0.25,0,0] },
+    A: { f: FIST, t: [0.15,1,0.45,0,0] },
     B: { f: [[0, 0, 0, 2], [0, 0, 0, 0], [0, 0, 0, -2], [0, 0, 0, -4]], t: [0.8,0.45,0.4,20,20] },
     C: { f: [[40, 50, 25, 0], [40, 50, 25, 0], [40, 50, 25, 0], [40, 50, 25, 0]], t: [-0.3,0.6,0.75,10,15], r: [0, -55, 0] },
     D: { f: [UP, [55, 85, 45, 0], [55, 85, 45, 0], [55, 85, 45, 0]], t: [0.35,0.75,0.55,15,15] },
     E: { f: [[45, 110, 70, 0], [45, 110, 70, 0], [45, 110, 70, 0], [45, 110, 70, 0]], t: [0.7,0.45,0.35,30,30] },
     F: { f: [[60, 75, 40, 0], [0, 0, 0, -4], [0, 0, 0, -10], [0, 0, 0, -16]], t: [0.05,0.85,0.55,10,10] },
-    G: { f: [UP, CURL, CURL, CURL], t: [-0.15,0.9,0.4,0,0], r: [20, 200, -90], o: [0.2, 0] },
-    H: { f: [UP, UP, CURL, CURL], t: [0.6,0.7,0.5,25,15], r: [20, 200, -90], o: [0.2, 0] },
+    G: { f: [UP, CURL, CURL, CURL], t: [-0.15,0.9,0.4,0,0], r: [20, 200, -90], o: [-0.25, 0] },
+    H: { f: [UP, UP, CURL, CURL], t: [0.6,0.7,0.5,25,15], r: [20, 200, -90], o: [-0.25, 0] },
     I: { f: [CURL, CURL, CURL, [0, 0, 0, -6]], t: [0.6,0.7,0.5,25,15] },
     J: { f: [CURL, CURL, CURL, [0, 0, 0, -6]], t: [0.6,0.7,0.5,25,15], r: [0, 0, 30] },
     K: { f: [[0, 0, 0, 10], [40, 0, 0, -10], CURL, CURL], t: [0.15,0.85,0.5,5,5] },
@@ -30,7 +30,7 @@
     O: { f: [[55, 75, 45, 0], [57, 75, 45, 0], [59, 77, 45, 0], [61, 79, 45, 0]], t: [0.05,0.75,0.65,20,20], r: [0, -65, 0] },
     P: { f: [[0, 0, 0, 10], [40, 0, 0, -10], CURL, CURL], t: [0.15,0.85,0.5,5,5], r: [-45, 0, 180] },
     Q: { f: [UP, CURL, CURL, CURL], t: [-0.15,0.9,0.4,0,0], r: [-30, 0, 180] },
-    R: { f: [[0, 0, 0, -6], [0, 0, 0, 10], CURL, CURL], t: [0.6,0.7,0.5,25,15], cross: 1 },
+    R: { f: [[0, 0, 0, -9], [0, 0, 0, 17], CURL, CURL], t: [0.6,0.7,0.5,25,15], cross: 1 },
     S: { f: FIST, t: [0.55,0.75,0.55,30,15] },
     T: { f: [[80, 95, 45, 0], CURL, CURL, CURL], t: [0.25,0.9,0.4,20,0] },
     U: { f: [[0, 0, 0, -2], [0, 0, 0, 2], CURL, CURL], t: [0.6,0.7,0.5,25,15] },
@@ -44,9 +44,9 @@
     3: { f: [[0, 0, 0, 12], [0, 0, 0, -12], CURL, CURL], t: [-1,0.25,0.05,0,0] },
     4: { f: [[0, 0, 0, 12], [0, 0, 0, 3], [0, 0, 0, -6], [0, 0, 0, -16]], t: [0.8,0.45,0.4,20,20] },
     5: { f: [[0, 0, 0, 14], [0, 0, 0, 3], [0, 0, 0, -8], [0, 0, 0, -20]], t: [-1,0.25,0.05,0,0] },
-    6: { f: [[0, 0, 0, 14], [0, 0, 0, 0], [0, 0, 0, -14], [75, 80, 40, 0]], t: [0.7,0.6,0.5,10,10] },
-    7: { f: [[0, 0, 0, 14], [0, 0, 0, 0], [70, 60, 30, 0], [0, 0, 0, -20]], t: [0.6,0.65,0.45,10,10] },
-    8: { f: [[0, 0, 0, 14], [65, 60, 30, 0], [0, 0, 0, -6], [0, 0, 0, -18]], t: [0.4,0.75,0.5,10,10] },
+    6: { f: [[0, 0, 0, 14], [0, 0, 0, 0], [0, 0, 0, -14], [62, 72, 30, 6]], t: [0.55,0.8,0.65,5,5] },
+    7: { f: [[0, 0, 0, 14], [0, 0, 0, 0], [62, 72, 30, 4], [0, 0, 0, -20]], t: [0.4,0.85,0.65,5,5] },
+    8: { f: [[0, 0, 0, 14], [62, 72, 30, 0], [0, 0, 0, -6], [0, 0, 0, -18]], t: [0.25,0.9,0.65,5,5] },
     9: { f: [[60, 75, 40, 0], [0, 0, 0, -4], [0, 0, 0, -10], [0, 0, 0, -16]], t: [0.05,0.85,0.55,10,10] },
     10: { f: FIST, t: [-1,0.15,0.25,0,0], r: [0, -30, -90], o: [0.15, -0.2], shake: 1 },
   };
@@ -89,6 +89,7 @@
     const palm = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 4, curveSegments: 10 }), mat);
     palm.position.z = -0.1; hand.add(palm);
     // wrist
+    hand.position.y = -0.85;
     const wr = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.31, 0.6, 24), mat);
     wr.scale.z = 0.62; wr.position.y = -0.22; hand.add(wr);
     // thenar pad
@@ -124,7 +125,7 @@
       cross: k < 0.5 ? a.cross : b.cross
     };
   }
-  function apply(rig, p) {
+  function applyProc(rig, p) {
     rig.fingers.forEach((c, i) => {
       const [m, pi, di, sp] = p.f[i];
       c.joints[0].rotation.set(m * D, 0, sp * D);
@@ -147,8 +148,84 @@
     rig.thumb.joints[0].rotation.set(0, 0, 0);
     rig.thumb.joints[1].quaternion.setFromAxisAngle(axis, mcp * D);
     rig.thumb.joints[2].quaternion.setFromAxisAngle(axis, ip * D);
-    rig.pose.rotation.set(p.r[0] * D, p.r[1] * D, p.r[2] * D);
-    rig.pose.position.set(p.o[0], p.o[1], 0);
+  }
+  // ---- realistic hand: the WebXR "generic-hand" glTF model (MIT, from @webxr-input-profiles/assets) ----
+  const URLS = Object.assign({
+    loader: 'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js',
+    model: 'https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0.20/dist/profiles/generic-hand/right.glb'
+  }, window.HAND3D_URLS || {});
+  const JN = ['wrist', 'thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip'];
+  ['index', 'middle', 'ring', 'pinky'].forEach(f => JN.push(f + '-finger-metacarpal', f + '-finger-phalanx-proximal', f + '-finger-phalanx-intermediate', f + '-finger-phalanx-distal', f + '-finger-tip'));
+  const CH = [[5, 6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19], [20, 21, 22, 23, 24]];
+  let glbPromise = null;
+  function loadGLB() {
+    if (glbPromise) return glbPromise;
+    glbPromise = new Promise((res, rej) => {
+      const go = () => fetch(URLS.model).then(r => { if (!r.ok) throw new Error('model ' + r.status); return r.arrayBuffer(); }).then(res, rej);
+      if (THREE.GLTFLoader) return go();
+      const s = document.createElement('script'); s.src = URLS.loader; s.onload = go; s.onerror = () => rej(new Error('loader')); document.head.appendChild(s);
+    });
+    return glbPromise;
+  }
+  function modelRig(buf, holder) {
+    return new Promise((res, rej) => new THREE.GLTFLoader().parse(buf.slice(0), '', g => {
+      const root = g.scene, bones = JN.map(n => root.getObjectByName(n));
+      if (bones.some(b => !b)) return rej(new Error('bones'));
+      root.traverse(o => { if (o.isMesh) { o.material = skin(); o.frustumCulled = false; } });
+      const P0 = bones.map(b => b.position.clone()), Q0 = bones.map(b => b.quaternion.clone());
+      const W = P0[0], y = P0[11].clone().sub(W).normalize();
+      const xr = P0[21].clone().sub(P0[6]); const x = xr.sub(y.clone().multiplyScalar(xr.dot(y))).normalize();
+      const n = new THREE.Vector3().crossVectors(y, x).normalize(); // palm side
+      const L = P0[14].distanceTo(W);
+      // map model frame (x: toward pinky, y: up, n: palm) to the view (inner group is mirrored: thumb ends up on the left)
+      const B = new THREE.Matrix4().makeBasis(x, y, n), T = new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1));
+      const R = new THREE.Matrix4().multiplyMatrices(T, B.clone().transpose());
+      const orient = new THREE.Group(); orient.quaternion.setFromRotationMatrix(R);
+      const s = 2.15 / L; orient.scale.setScalar(s);
+      const w = W.clone().applyQuaternion(orient.quaternion).multiplyScalar(s);
+      orient.position.set(-w.x, -1.05 - w.y, -w.z);
+      orient.add(root);
+      const base = new THREE.Group(); base.scale.x = -1; base.add(orient);
+      holder.hand.add(base);
+      const u = P0[6].distanceTo(P0[11]); // knuckle spacing, for small shifts
+      const pos = P0.map(v => v.clone()), quat = Q0.map(q => q.clone()), qr = new THREE.Quaternion(), tmp = new THREE.Vector3();
+      function rot(idx, pivot, q) {
+        const pv = pos[pivot].clone();
+        idx.forEach(j => { quat[j].premultiply(q); if (j !== pivot) pos[j].sub(pv).applyQuaternion(q).add(pv); });
+      }
+      function rotAxis(idx, pivot, axis, deg) { if (deg) rot(idx, pivot, qr.setFromAxisAngle(axis, deg * D).clone()); }
+      res(function apply(p) {
+        for (let j = 0; j < 25; j++) { pos[j].copy(P0[j]); quat[j].copy(Q0[j]); }
+        CH.forEach((c, i) => {
+          const [m, pi, di, sp] = p.f[i];
+          const d0 = pos[c[2]].clone().sub(pos[c[1]]).normalize();
+          rotAxis(c.slice(1), c[1], new THREE.Vector3().crossVectors(d0, x).multiplyScalar(-1).normalize(), sp);
+          const d = pos[c[2]].clone().sub(pos[c[1]]).normalize();
+          const lat = new THREE.Vector3().crossVectors(d, n).normalize();
+          rotAxis(c.slice(1), c[1], lat, m);
+          rotAxis(c.slice(2), c[2], lat, pi);
+          rotAxis(c.slice(3), c[3], lat, di);
+        });
+        if (p.cross) { for (let j = 12; j <= 14; j++) pos[j].add(tmp.copy(n).multiplyScalar(0.35 * u)); }
+        const [dx, dy, dz, mcp, ip] = p.t;
+        const dir = x.clone().multiplyScalar(dx).add(y.clone().multiplyScalar(dy)).add(n.clone().multiplyScalar(dz)).normalize();
+        const v = pos[3].clone().sub(pos[1]).normalize();
+        rot([1, 2, 3, 4], 1, new THREE.Quaternion().setFromUnitVectors(v, dir));
+        const bt = x.clone().add(y.clone().multiplyScalar(-0.15)).add(n.clone().multiplyScalar(-0.7)).normalize();
+        const ax = new THREE.Vector3().crossVectors(pos[3].clone().sub(pos[2]).normalize(), bt);
+        if (ax.lengthSq() > 1e-6) { ax.normalize(); rotAxis([2, 3, 4], 2, ax, mcp); rotAxis([3, 4], 3, ax, ip); }
+        bones.forEach((b, j) => { b.position.copy(pos[j]); b.quaternion.copy(quat[j]); });
+      });
+    }, rej));
+  }
+  // a rig holder: the procedural hand until the model arrives (or for good, if it cannot load)
+  function makeRig(onReady) {
+    const holder = { hand: new THREE.Group() };
+    const proc = buildHand(); proc.hand.visible = false; holder.hand.add(proc.hand);
+    holder.apply = p => { if (holder.model) holder.model(p); else applyProc(proc, p); holder.pose.rotation.set(p.r[0] * D, p.r[1] * D, p.r[2] * D); holder.pose.position.set(p.o[0], p.o[1], 0); };
+    loadGLB().then(buf => modelRig(buf, holder)).then(fn => { holder.model = fn; onReady && onReady(); })
+      .catch(() => { proc.hand.visible = true; holder.failed = true; onReady && onReady(); });
+    return holder;
   }
   function scene(rig) {
     const sc = new THREE.Scene();
@@ -156,7 +233,7 @@
     const d = new THREE.DirectionalLight(0xffffff, 1.0); d.position.set(-2, 3, 4); sc.add(d);
     const d2 = new THREE.DirectionalLight(0xffe6d0, 0.3); d2.position.set(3, -1, -2); sc.add(d2);
     const spin = new THREE.Group(), pose = new THREE.Group();
-    rig.hand.position.y = -0.85; pose.add(rig.hand); spin.add(pose); sc.add(spin); spin.rotation.set(RX0, RY0, 0);
+    pose.add(rig.hand); spin.add(pose); sc.add(spin); spin.rotation.set(RX0, RY0, 0);
     rig.spin = spin; rig.pose = pose;
     const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.set(0, 0.05, 5.3); cam.lookAt(0, 0, 0);
     return { sc, cam };
@@ -164,7 +241,7 @@
 
   function viewer(el, opts) {
     opts = opts || {};
-    const rig = buildHand(), { sc, cam } = scene(rig);
+    const rig = makeRig(() => kick()), { sc, cam } = scene(rig);
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
         el.appendChild(r.domElement);
@@ -178,9 +255,10 @@
         const k = Math.min(1, (now - t0) / 380), e = k * k * (3 - 2 * k);
         cur = mix(from, to, e); if (k >= 1) anim = false; else more = true;
       }
-      apply(rig, cur);
+      rig.apply(cur);
       if (shake) { rig.pose.rotation.z += Math.sin(now / 160) * 0.12; more = true; }
       rig.spin.rotation.set(rx, ry, 0); rig.spin.scale.x = opts.signer ? -1 : (left ? -1 : 1);
+      if (!rig.model && !rig.failed) { r.render(sc, cam); running = false; return; }
       if (bumpT) { const k = (now - bumpT) / 320; if (k >= 1) bumpT = 0; else { rig.pose.position.x += 0.28 * Math.sin(Math.PI * k); more = true; } }
       r.render(sc, cam);
       if (more || drag) requestAnimationFrame(frame); else running = false;
@@ -213,13 +291,14 @@
     const ck = k + (left ? '|L' : '|R');
     if (cache[ck]) return cache[ck];
     if (!shot) {
-      const rig = buildHand(), s = scene(rig);
+      const rig = makeRig(() => { for (const k in cache) delete cache[k]; window.dispatchEvent(new Event('handchange')); }), s = scene(rig);
       const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
       r.setPixelRatio(1); r.setSize(px, px, false);
       s.cam.aspect = 1; s.cam.updateProjectionMatrix();
       shot = { rig, r, ...s };
     }
-    apply(shot.rig, full(k)); shot.rig.spin.scale.x = left ? -1 : 1;
+    if (!shot.rig.model && !shot.rig.failed) throw new Error('hand model not loaded yet');
+    shot.rig.apply(full(k)); shot.rig.spin.scale.x = left ? -1 : 1;
     shot.r.render(shot.sc, shot.cam);
     return (cache[ck] = shot.r.domElement.toDataURL('image/png'));
   }
