@@ -63,6 +63,14 @@ svg path.sk{stroke:var(--skin)}svg rect.sk{fill:var(--skin)}svg .ol{stroke:var(-
 .grid button small{font:12px Assistant,sans-serif;color:var(--mute)}
 .grid button.on{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral) inset}
 .grid button.dyn{border-style:dashed}
+.prog{display:grid;gap:6px;margin-top:10px;direction:ltr}
+.prog div{display:flex;align-items:center;gap:10px;font:600 20px Rubik,Arial,sans-serif;padding:4px 10px;border-radius:10px}
+.prog div.cur{background:color-mix(in srgb,var(--coral) 14%,transparent)}
+.prog i{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid var(--ok)}.prog i.f{background:var(--ok)}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;direction:ltr}
+.pairs button{display:flex;align-items:center;justify-content:center;gap:2px;padding:4px 6px;min-height:64px;font:600 20px Rubik,Arial,sans-serif}
+.pairs svg{width:40px;height:42px}.pairs .ck{color:var(--ok);font-size:16px;margin-inline-start:4px}
+.pairs button.on{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral) inset}.pairs button.dyn{border-style:dashed}
 .word{direction:ltr;font-family:Rubik,Arial,sans-serif;font-size:28px;letter-spacing:.12em;margin-top:8px}
 .word b{color:var(--ok)}.word u{color:var(--coral);text-decoration-thickness:3px}
 .honest{font-size:15px;color:var(--mute)}
@@ -76,7 +84,7 @@ a{color:inherit}
 <header>
   <a class="back" href="index.html">→ כל התרגולים</a>
   <h1>תרגול איות אצבעות ב־ASL מול המצלמה</h1>
-  <p>בוחרים אות, מראים אותה למצלמה ביד אחת, והדף בודק בזמן אמת את צורת היד ומסמן מה עוד צריך לתקן. הכול רץ במחשב שלך, הווידאו לא נשלח לשום מקום.</p>
+  <p>מתרגלים זוג אותיות בכל פעם, לסירוגין, עד שכל אות מצליחה 5 פעמים, ואז עוברים לזוג הבא. מראים כל אות למצלמה ביד אחת, והדף בודק בזמן אמת את צורת היד ומסמן מה עוד צריך לתקן. הכול רץ במחשב שלך, הווידאו לא נשלח לשום מקום.</p>
 </header>
 <main>
   <div class="top">
@@ -102,22 +110,18 @@ a{color:inherit}
       <div class="meter" aria-hidden="true"><i id="mt"></i></div>
       <ul class="checks" id="ck"></ul>
       <div class="seen" id="seen">—</div>
-      <div id="wordBox" hidden><div class="word" id="word"></div></div>
+      <div class="prog" id="prog"></div>
       <div class="row">
-        <button class="pri" id="next">אות הבאה</button>
-        <button id="rand">אות אקראית</button>
-        <button id="skip">דלג</button>
+        <button class="pri" id="next">הזוג הבא</button>
+        <button id="rand">זוג אקראי</button>
+        <button id="skip">החלף לאות השנייה</button>
       </div>
-      <form class="row" id="wf">
-        <input id="wi" placeholder="WORD" maxlength="12" aria-label="מילה לאיות באנגלית">
-        <button type="submit">תרגל מילה</button>
-      </form>
     </section>
   </div>
   <section class="card">
-    <h2 style="margin:0 0 10px;font-size:20px">בחירת אות</h2>
-    <div class="grid" id="grid"></div>
-    <p class="note">השרטוטים סכמטיים ומוצגים כמו במראה (יד ימין). המספר מתחת לכל אות הוא כמה פעמים הצלחת אותה בדפדפן הזה. מסגרת מקווקוות: אות עם תנועה.</p>
+    <h2 style="margin:0 0 10px;font-size:20px">בחירת זוג</h2>
+    <div class="pairs" id="grid"></div>
+    <p class="note">השרטוטים סכמטיים ומוצגים כמו במראה (יד ימין). ✓ מסמן זוג שכבר השלמת בדפדפן הזה. מסגרת מקווקוות: זוג עם אות שיש בה תנועה. לאיות מילים שלמות יש <a href="asl-names-practice.html">שיעור נפרד לאיות שמות</a>.</p>
   </section>
   <section class="card honest">
     <h2>מה הדף יודע ומה לא</h2>
@@ -283,8 +287,12 @@ function wrap(body,r,mv,k){
 // ---------- state & UI ----------
 let target='A', word='', wpos=0, hold=0, done=false, frames=0;
 const HOLD=14;
+const PAIRS=[];for(let i=0;i<KEYS.length;i+=2)PAIRS.push([KEYS[i],KEYS[i+1]]);
+const REPS=5;
+const pdone=(()=>{try{return JSON.parse(localStorage.getItem('aslPairsDone')||'{}')}catch{return{}}})();
+let pi=0, cnt={}, finTimer=0;
 function renderGrid(){
-  $('grid').innerHTML=KEYS.map(k=>`<button data-k="${k}" class="${k===target?'on':''} ${L[k][2]?'dyn':''}" aria-label="אות ${k}">${handSVG(k)}${k}<small>${store[k]||0}</small></button>`).join('');
+  $('grid').innerHTML=PAIRS.map((p,i)=>`<button data-i="${i}" class="${i===pi?'on':''} ${p.some(k=>L[k][2])?'dyn':''}" aria-label="זוג ${p.join(' ו־')}">${handSVG(p[0])}${p[0]}·${p[1]}${handSVG(p[1])}${pdone[p.join('')]?'<span class="ck">✓</span>':''}</button>`).join('');
 }
 function setTarget(k){
   target=k; hold=0; done=false;
@@ -294,19 +302,27 @@ function setTarget(k){
   $('mt').style.width='0'; renderGrid(); renderWord();
 }
 function renderWord(){
-  $('wordBox').hidden=!word;
-  if(word) $('word').innerHTML=[...word].map((c,i)=>i<wpos?`<b>${c}</b>`:i===wpos?`<u>${c}</u>`:c).join('');
+  $('prog').innerHTML=PAIRS[pi].map(k=>`<div class="${k===target?'cur':''}"><span style="min-width:1.2em">${k}</span>${Array.from({length:REPS},(_,j)=>`<i class="${j<(cnt[k]||0)?'f':''}"></i>`).join('')}<small style="font:14px Assistant,sans-serif;color:var(--mute)">${cnt[k]||0}/${REPS}</small></div>`).join('');
 }
+function startPair(i){clearTimeout(finTimer);pi=(i+PAIRS.length)%PAIRS.length;cnt={};$('seen').textContent='זוג חדש: '+PAIRS[pi].join(' ו־')+'. מתחילים ב־'+PAIRS[pi][0]+'.';setTarget(PAIRS[pi][0])}
+function other(){const p=PAIRS[pi];return p[0]===target?p[1]:p[0]}
 function nextLetter(){
-  if(word){ wpos++; if(wpos>=word.length){ $('seen').textContent='כל הכבוד! איית את '+word+' עד הסוף.'; word=''; wpos=0; renderWord(); return; } setTarget(word[wpos]); return; }
-  setTarget(KEYS[(KEYS.indexOf(target)+1)%KEYS.length]);
+  cnt[target]=(cnt[target]||0)+1;
+  const p=PAIRS[pi];
+  if(p.every(k=>(cnt[k]||0)>=REPS)){
+    pdone[p.join('')]=1;try{localStorage.setItem('aslPairsDone',JSON.stringify(pdone))}catch{}
+    renderWord();renderGrid();
+    $('seen').textContent='כל הכבוד! סיימת את הזוג '+p.join(' ו־')+'. עוברים לזוג הבא…';
+    finTimer=setTimeout(()=>startPair(pi+1),2500);return;
+  }
+  const o=other();
+  setTarget((cnt[o]||0)<REPS?o:target);
 }
-$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b){word='';setTarget(b.dataset.k)}});
-$('next').onclick=()=>{word='';nextLetter()};
-$('skip').onclick=nextLetter;
-$('rand').onclick=()=>{word='';let k;do{k=KEYS[Math.floor(Math.random()*KEYS.length)]}while(k===target);setTarget(k)};
-$('wf').addEventListener('submit',e=>{e.preventDefault();const w=$('wi').value.toUpperCase().replace(/[^A-Z]/g,'');if(!w)return;word=w;wpos=0;setTarget(w[0]);$('seen').textContent='מאייתים: '+w});
-setTarget('A');
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startPair(+b.dataset.i)});
+$('next').onclick=()=>startPair(pi+1);
+$('skip').onclick=()=>{clearTimeout(finTimer);if((cnt[other()]||0)<REPS)setTarget(other())};
+$('rand').onclick=()=>{let i;do{i=Math.floor(Math.random()*PAIRS.length)}while(i===pi);startPair(i)};
+startPair(0);
 
 function show(k,res,hand){
   const lis=$('ck').children;
@@ -321,7 +337,7 @@ function show(k,res,hand){
     done=true; store[k]=(store[k]||0)+1; save(); renderGrid();
     b.className='badge ok'; b.textContent='נכון ✓';
     $('seen').textContent='מצוין! '+k+' זוהתה.';
-    setTimeout(()=>{if(done&&target===k)nextLetter()},1300);
+    setTimeout(()=>{if(done&&target===k)nextLetter()},900);
     return;
   }
   b.className='badge '+(all?'ok':'bad'); b.textContent=all?'מחזיקים…':'עוד לא';
