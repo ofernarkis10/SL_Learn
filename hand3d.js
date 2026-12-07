@@ -162,14 +162,15 @@
     return { sc, cam };
   }
 
-  function viewer(el) {
+  function viewer(el, opts) {
+    opts = opts || {};
     const rig = buildHand(), { sc, cam } = scene(rig);
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
         el.appendChild(r.domElement);
     r.domElement.style.cssText = 'width:100%;height:100%;display:block;touch-action:none;cursor:grab';
     let cur = full(null), from = cur, to = cur, t0 = 0, anim = false, key = null, shake = false;
-    let ry = RY0, rx = RX0, drag = null;
+    let ry = RY0, rx = RX0, drag = null, bumpT = 0;
     function size() { const w = el.clientWidth || 160, h = el.clientHeight || 160; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
     function frame(now) {
       let more = false;
@@ -179,7 +180,8 @@
       }
       apply(rig, cur);
       if (shake) { rig.pose.rotation.z += Math.sin(now / 160) * 0.12; more = true; }
-      rig.spin.rotation.set(rx, ry, 0); rig.spin.scale.x = left ? -1 : 1;
+      rig.spin.rotation.set(rx, ry, 0); rig.spin.scale.x = opts.signer ? -1 : (left ? -1 : 1);
+      if (bumpT) { const k = (now - bumpT) / 320; if (k >= 1) bumpT = 0; else { rig.pose.position.x += 0.28 * Math.sin(Math.PI * k); more = true; } }
       r.render(sc, cam);
       if (more || drag) requestAnimationFrame(frame); else running = false;
     }
@@ -200,7 +202,8 @@
         from = cur; to = full(k); t0 = performance.now(); anim = true; shake = !!(P[k] && P[k].shake);
         kick();
       },
-      reset() { ry = RY0; rx = RX0; kick(); }
+      reset() { ry = RY0; rx = RX0; kick(); },
+      bump() { bumpT = performance.now(); kick(); }
     };
   }
 
@@ -252,7 +255,7 @@
     const b = document.getElementById('handBtn');
     if (b) { b.textContent = (left ? 'יד שמאל' : 'יד ימין') + ' · להחלפה'; b.addEventListener('click', () => setLeft(!left)); }
     let asked = null; try { asked = localStorage.getItem('aslHand'); } catch (e) {}
-    if (!asked) askHand();
+    if (!asked && b) askHand();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHand); else initHand();
   window.Hand3D = { viewer, snapshot, poses: P, setLeft, isLeft: () => left };
