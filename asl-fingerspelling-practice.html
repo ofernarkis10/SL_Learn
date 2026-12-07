@@ -52,7 +52,9 @@ button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--
 button.pri{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:600}
 button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 input{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);direction:ltr;text-transform:uppercase;width:12em}
-.pic{margin:0;flex:none;width:clamp(110px,14vw,150px);text-align:center}.pic svg{width:100%;height:auto;display:block}
+.pic{margin:0;flex:none;width:clamp(150px,22vw,210px);text-align:center}.pic svg{width:100%;height:auto;display:block}
+#pic{aspect-ratio:1;width:100%;border-radius:14px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--teal) 10%,transparent),transparent 70%)}
+.thumb{width:44px;height:44px;margin:2px auto 0;display:block}
 .pic figcaption{font-size:13px;color:var(--mute)}
 .target{flex-wrap:wrap}
 :root{--skin:light-dark(#f1cfb3,#e2b896);--skin2:light-dark(#dcae8c,#c9976f);--hl:light-dark(#3a2a22,#2a1a12)}
@@ -104,7 +106,7 @@ a{color:inherit}
     <section class="card" aria-live="polite">
       <div class="target">
         <div class="big" id="tl">A</div>
-        <figure class="pic"><div id="pic"></div><figcaption>שרטוט סכמטי, כמו במראה</figcaption></figure>
+        <figure class="pic"><div id="pic"></div><figcaption id="picCap">יד תלת־ממדית, כמו במראה. גרור כדי לסובב, לחיצה כפולה לאיפוס.</figcaption></figure>
         <div>
           <h2 id="tt">האות A</h2>
           <p class="desc" id="td"></p>
@@ -136,6 +138,8 @@ a{color:inherit}
     </ul>
   </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="hand3d.js"></script>
 <script type="module">
 {
 const L = {
@@ -288,6 +292,10 @@ function wrap(body,r,mv,k){
 }
 
 // ---------- state & UI ----------
+const H3=(window.THREE&&window.Hand3D)?(()=>{try{return Hand3D.viewer($('pic'))}catch{return null}})():null;
+const thumbOf=k=>{if(H3){try{return `<img class="thumb" alt="" src="${Hand3D.snapshot(k,96)}">`}catch{}}return handSVG(k)};
+function showPic(k){if(H3)H3.show(k);else $('pic').innerHTML=handSVG(k)}
+
 let target='A', word='', wpos=0, hold=0, done=false, frames=0;
 const HOLD=14;
 const REPS=5;
@@ -301,11 +309,11 @@ function pick(ex){
 }
 function randPair(first){const a=first||pick();bag=bag.filter(k=>k!==a);return[a,pick(a)]}
 function renderGrid(){
-  $('grid').innerHTML=KEYS.map(k=>`<button data-k="${k}" class="${pair.includes(k)?'on':''} ${L[k][2]?'dyn':''}" aria-label="אות ${k}">${handSVG(k)}${k}${ldone[k]?'<span class="ck">✓</span>':''}</button>`).join('');
+  $('grid').innerHTML=KEYS.map(k=>`<button data-k="${k}" class="${pair.includes(k)?'on':''} ${L[k][2]?'dyn':''}" aria-label="אות ${k}">${thumbOf(k)}${k}${ldone[k]?'<span class="ck">✓</span>':''}</button>`).join('');
 }
 function setTarget(k){
   target=k; hold=0; done=false;
-  $('tl').textContent=k; $('pic').innerHTML=handSVG(k); $('tt').textContent='האות '+k;
+  $('tl').textContent=k; showPic(k); $('tt').textContent='האות '+k;
   $('td').textContent=L[k][0]; $('tn').textContent=L[k][1]||'';
   $('ck').innerHTML=R[k].map(([,h])=>`<li>${h}</li>`).join('');
   $('mt').style.width='0'; renderGrid(); renderWord();

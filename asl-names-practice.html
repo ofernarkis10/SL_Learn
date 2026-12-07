@@ -52,7 +52,9 @@ button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--
 button.pri{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:600}
 button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 input{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);direction:ltr;text-transform:uppercase;width:12em}
-.pic{margin:0;flex:none;width:clamp(110px,14vw,150px);text-align:center}.pic svg{width:100%;height:auto;display:block}
+.pic{margin:0;flex:none;width:clamp(150px,22vw,210px);text-align:center}.pic svg{width:100%;height:auto;display:block}
+#pic{aspect-ratio:1;width:100%;border-radius:14px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--teal) 10%,transparent),transparent 70%)}
+.thumb{width:44px;height:44px;margin:2px auto 0;display:block}
 .pic figcaption{font-size:13px;color:var(--mute)}
 .target{flex-wrap:wrap}
 :root{--skin:light-dark(#f1cfb3,#e2b896);--skin2:light-dark(#dcae8c,#c9976f);--hl:light-dark(#3a2a22,#2a1a12)}
@@ -66,7 +68,11 @@ svg path.sk{stroke:var(--skin)}svg rect.sk{fill:var(--skin)}svg .ol{stroke:var(-
 body{padding-bottom:110px}
 .ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--teal) 88%,#000);color:#fff}
 .ovc{text-align:center;max-width:min(900px,100%);display:grid;justify-items:center;gap:10px}
-.ov img{max-width:min(320px,70vw);max-height:38vh;border-radius:16px;object-fit:cover;box-shadow:0 10px 30px #0006}
+.ovr{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}.ovf{margin:0;display:grid;justify-items:center;gap:4px}
+.ov img{max-width:min(280px,42vw);max-height:30vh;border-radius:16px;object-fit:cover;box-shadow:0 10px 30px #0006}
+#demo{width:clamp(150px,min(40vw,30vh),260px);aspect-ratio:1;border-radius:16px;background:#ffffff14}
+.ovw span.cur{color:var(--coral)}.ovw span.dn{color:#3ee08f}
+#replay{background:transparent;color:#fff;border-color:#ffffff66}
 .ovw{font:700 clamp(40px,min(15vw,22vh),140px)/1 Rubik,Arial,sans-serif;letter-spacing:.06em;overflow-wrap:anywhere}
 .ovw b{color:#3ee08f}
 .ovcap{color:#9dbac0;font-size:13px;margin-top:-4px}
@@ -116,7 +122,7 @@ a{color:inherit}
     <section class="card" aria-live="polite">
       <div class="target">
         <div class="big" id="tl">A</div>
-        <figure class="pic"><div id="pic"></div><figcaption>שרטוט סכמטי, כמו במראה</figcaption></figure>
+        <figure class="pic"><div id="pic"></div><figcaption id="picCap">יד תלת־ממדית, כמו במראה. גרור כדי לסובב, לחיצה כפולה לאיפוס.</figcaption></figure>
         <div>
           <h2 id="tt">האות A</h2>
           <p class="desc" id="td"></p>
@@ -163,17 +169,22 @@ a{color:inherit}
 </main>
 <div class="ov" id="ov" hidden>
   <div class="ovc">
-    <img id="ovImg" alt="" hidden referrerpolicy="no-referrer">
-    <small class="ovcap" id="ovCap" hidden></small>
+    <div class="ovr">
+      <figure class="ovf" id="ovImgBox" hidden><img id="ovImg" alt="" referrerpolicy="no-referrer"><small class="ovcap" id="ovCap" hidden></small></figure>
+      <figure class="ovf" id="demoBox"><div id="demo"></div><small class="ovcap" id="demoCap">היד מדגימה את השם</small></figure>
+    </div>
     <div class="ovw" id="ovWord" dir="ltr"></div>
     <p class="ovs" id="ovSub"></p>
     <div class="ovb" id="ovBtns">
       <button class="pri" id="go">מתחילים לאיית</button>
+      <button id="replay">הדגמה שוב</button>
       <a id="wiki" target="_blank" rel="noopener">מי זו הדמות?</a>
     </div>
   </div>
 </div>
 <div class="float" id="float" dir="ltr" aria-live="polite" hidden><img id="fImg" alt="" hidden referrerpolicy="no-referrer"><span id="fWord"></span></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="hand3d.js"></script>
 <script type="module">
 {
 const L = {
@@ -330,6 +341,10 @@ function wrap(body,r,mv,k){
 }
 
 // ---------- state & UI ----------
+const H3=(window.THREE&&window.Hand3D)?(()=>{try{return Hand3D.viewer($('pic'))}catch{return null}})():null;
+const thumbOf=k=>{if(H3){try{return `<img class="thumb" alt="" src="${Hand3D.snapshot(k,96)}">`}catch{}}return handSVG(k)};
+function showPic(k){if(H3)H3.show(k);else $('pic').innerHTML=handSVG(k)}
+
 let target='A', word='', wpos=0, hold=0, done=false, frames=0;
 const HOLD=14;
 function renderGrid(){
@@ -337,7 +352,7 @@ function renderGrid(){
 }
 function setTarget(k){
   target=k; hold=0; done=false;
-  $('tl').textContent=k; $('pic').innerHTML=handSVG(k); $('tt').textContent='האות '+k;
+  $('tl').textContent=k; showPic(k); $('tt').textContent='האות '+k;
   $('td').textContent=L[k][0]; $('tn').textContent=L[k][1]||'';
   $('ck').innerHTML=R[k].map(([,h])=>`<li>${h}</li>`).join('');
   $('mt').style.width='0'; renderGrid(); renderWord();
@@ -360,12 +375,12 @@ async function webImg(w){
   return webCache[w];
 }
 function loadImg(w){
-  const im=$('ovImg'), cap=$('ovCap'); im.hidden=true; cap.hidden=true; $('fImg').hidden=true; $('fImg').removeAttribute('src');
+  const im=$('ovImg'), cap=$('ovCap'); $('ovImgBox').hidden=true; cap.hidden=true; $('fImg').hidden=true; $('fImg').removeAttribute('src');
   const ext=['jpg','png','webp','jpeg']; let i=0;
-  im.onload=()=>{if(word!==w)return;im.hidden=false;const fi=$('fImg');fi.src=im.src;fi.hidden=false;if(phase==='intro'){const left=introEnd-performance.now();if(left<6000){clearTimeout(introTimer);introEnd=performance.now()+6000;introTimer=setTimeout(begin,6000)}}};
+  im.onload=()=>{if(word!==w)return;$('ovImgBox').hidden=false;const fi=$('fImg');fi.src=im.src;fi.hidden=false;};
   im.onerror=async()=>{
     if(++i<ext.length){im.src='images/'+w+'.'+ext[i];return}
-    if(i>ext.length){im.hidden=true;cap.hidden=true;return}
+    if(i>ext.length){$('ovImgBox').hidden=true;cap.hidden=true;return}
     const r=await webImg(w); if(!r||word!==w||phase!=='intro')return;
     im.src=r.src; cap.hidden=false; cap.textContent=r.title+' · תמונה מ־Elden Ring Wiki';
     $('wiki').href='https://eldenring.fandom.com/?curid='+encodeURIComponent(r.id);
@@ -375,21 +390,37 @@ function loadImg(w){
 let introTimer=0, introEnd=0;
 function intro(w){
   phase='intro'; $('ov').hidden=false; $('ovBtns').hidden=false;
-  $('ovWord').textContent=w; $('ovSub').textContent=w.length+' אותיות. מאייתים ביד אחת, אות אחרי אות.';
+  $('demoBox').hidden=!DEMO; letterSpans(w,-1); $('ovSub').textContent=w.length+' אותיות. צפה בהדגמה, ואז איית ביד אחת, אות אחרי אות.';
   $('wiki').href='https://eldenring.fandom.com/wiki/Special:Search?query='+encodeURIComponent(pretty(w));
   loadImg(w); renderWord();
-  clearTimeout(introTimer); introEnd=performance.now()+8000; introTimer=setTimeout(begin,8000);
+  clearTimeout(introTimer); playDemo(w);
+}
+const STEP=2000; let demoTimer=0, DEMO=(window.THREE&&window.Hand3D)?(()=>{try{return Hand3D.viewer($('demo'))}catch{return null}})():null;
+function letterSpans(w,i){$('ovWord').innerHTML=[...w].map((c,j)=>`<span class="${j<i?'dn':j===i?'cur':''}">${c}</span>`).join('')}
+function stopDemo(){clearTimeout(demoTimer)}
+function playDemo(w){
+  stopDemo(); clearTimeout(introTimer);
+  if(!DEMO){introTimer=setTimeout(begin,8000);return}
+  let i=0;
+  const step=()=>{
+    if(phase!=='intro'||word!==w)return;
+    if(i>=w.length){letterSpans(w,w.length);$('demoCap').textContent='עכשיו תורך';DEMO.show('open');introTimer=setTimeout(begin,2500);return}
+    letterSpans(w,i); DEMO.show(w[i]); $('demoCap').textContent='האות '+w[i]; i++;
+    demoTimer=setTimeout(step,STEP);
+  };
+  DEMO.show('open'); demoTimer=setTimeout(step,500);
 }
 function begin(){
-  if(phase!=='intro')return; clearTimeout(introTimer);
+  if(phase!=='intro')return; clearTimeout(introTimer); stopDemo();
   $('ov').hidden=true; phase='spell'; t0=performance.now(); hold=0; renderWord();
 }
 function celebrate(w,sec,rec){
-  phase='done'; $('ov').hidden=false; $('ovBtns').hidden=true; $('ovImg').hidden=true; $('ovCap').hidden=true;
+  phase='done'; $('ov').hidden=false; $('ovBtns').hidden=true; $('ovImgBox').hidden=true; $('demoBox').hidden=true; stopDemo();
   $('ovWord').innerHTML='<span class="ok-mark">✓</span><b>'+w+'</b>';
   $('ovSub').textContent=sec+' שניות'+(rec?' · שיא חדש!':'');
 }
 $('go').onclick=begin;
+$('replay').onclick=()=>{if(phase==='intro')playDemo(word)};
 $('ov').addEventListener('click',e=>{if(e.target===$('ov')&&phase==='intro')begin()});
 document.addEventListener('keydown',e=>{if(phase==='intro'&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();begin()}});
 let t0=0, finTimer=0;
