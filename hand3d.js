@@ -1,9 +1,13 @@
 /* hand3d.js — a simple 3D right hand for ASL letters and numbers, built with three.js (global THREE).
    Mirror view: the palm faces the viewer and the thumb is on the left, as the learner sees their own hand in the camera.
+   Left-handed learners (asked once, stored in localStorage 'aslHand') get the same hand mirrored.
    Hand3D.viewer(el) -> {show(key)}: a rotatable view (drag to turn, double-click to reset).
    Hand3D.snapshot(key) -> data URL of a small still picture (cached). */
 (function () {
   const D = Math.PI / 180;
+  let left = false;
+  try { left = localStorage.getItem('aslHand') === 'left'; } catch (e) {}
+  const viewers = [];
   // Poses. f: [mcp, pip, dip, spread] for index, middle, ring, pinky (degrees, + curls toward the palm).
   // t: [dx, dy, dz, mcp, ip] for the thumb: the direction of its base bone (x: toward the pinky side, y: up, z: toward the viewer), then bends. r: [x, y, z] whole-hand turn. Missing parts use the open hand.
   const FIST = [[88, 100, 55, 0], [90, 100, 55, 0], [90, 100, 55, 0], [88, 100, 55, 0]];
@@ -170,7 +174,7 @@
       }
       apply(rig, cur);
       if (shake) { rig.pose.rotation.z += Math.sin(now / 160) * 0.12; more = true; }
-      rig.spin.rotation.set(rx, ry, 0);
+      rig.spin.rotation.set(rx, ry, 0); rig.spin.scale.x = left ? -1 : 1;
       r.render(sc, cam);
       if (more || drag) requestAnimationFrame(frame); else running = false;
     }
@@ -184,6 +188,7 @@
     c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
     c.addEventListener('dblclick', () => { ry = RY0; rx = RX0; kick(); });
     size();
+    viewers.push(kick);
     return {
       show(k) {
         k = String(k); if (k === key) return; key = k;
@@ -197,7 +202,8 @@
   let shot = null; const cache = {};
   function snapshot(k, px) {
     k = String(k); px = px || 128;
-    if (cache[k]) return cache[k];
+    const ck = k + (left ? '|L' : '|R');
+    if (cache[ck]) return cache[ck];
     if (!shot) {
       const rig = buildHand(), s = scene(rig);
       const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -205,9 +211,44 @@
       s.cam.aspect = 1; s.cam.updateProjectionMatrix();
       shot = { rig, r, ...s };
     }
-    apply(shot.rig, full(k));
+    apply(shot.rig, full(k)); shot.rig.spin.scale.x = left ? -1 : 1;
     shot.r.render(shot.sc, shot.cam);
-    return (cache[k] = shot.r.domElement.toDataURL('image/png'));
+    return (cache[ck] = shot.r.domElement.toDataURL('image/png'));
   }
-  window.Hand3D = { viewer, snapshot, poses: P };
+  // ---- dominant hand choice (asked once, kept in this browser) ----
+  function setLeft(v) {
+    left = !!v;
+    try { localStorage.setItem('aslHand', left ? 'left' : 'right'); } catch (e) {}
+    document.documentElement.classList.toggle('lefty', left);
+    viewers.forEach(k => k());
+    const b = document.getElementById('handBtn');
+    if (b) b.textContent = (left ? 'יד שמאל' : 'יד ימין') + ' · להחלפה';
+    window.dispatchEvent(new Event('handchange'));
+  }
+  function askHand() {
+    if (document.getElementById('handAsk')) return;
+    const m = document.createElement('div');
+    m.id = 'handAsk';
+    m.innerHTML = '<div class="ha-box" role="dialog" aria-modal="true" aria-labelledby="haT"><h2 id="haT">באיזו יד אתה מסמן?</h2><p>היד בשרטוטים תוצג כמו היד שלך במראה.</p><div class="ha-row"><button data-h="right" class="pri">יד ימין</button><button data-h="left">יד שמאל</button></div><small>אפשר לשנות בכל רגע בכפתור שמתחת ליד.</small></div>';
+    m.addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (!b) return; setLeft(b.dataset.h === 'left'); m.remove(); });
+    document.body.appendChild(m);
+    const f = m.querySelector('button'); if (f) f.focus();
+  }
+  function initHand() {
+    const st = document.createElement('style');
+    st.textContent = '#handAsk{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:#06161acc}' +
+      '#handAsk .ha-box{background:var(--card,#fff);color:var(--ink,#0d2b33);border-radius:18px;padding:24px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 50px #0008}' +
+      '#handAsk h2{margin:0 0 6px;font:700 26px Rubik,Arial,sans-serif}#handAsk p{margin:0 0 16px}#handAsk small{display:block;margin-top:12px;color:var(--mute,#4d6a71)}' +
+      '#handAsk .ha-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}#handAsk button{min-width:130px;min-height:52px;font-size:18px}' +
+      '.lefty #pic svg,.lefty .lets svg,.lefty .grid svg{transform:scaleX(-1)}' +
+      '#handBtn{margin-top:6px;min-height:36px;padding:0 12px;font-size:14px}';
+    document.head.appendChild(st);
+    document.documentElement.classList.toggle('lefty', left);
+    const b = document.getElementById('handBtn');
+    if (b) { b.textContent = (left ? 'יד שמאל' : 'יד ימין') + ' · להחלפה'; b.addEventListener('click', () => setLeft(!left)); }
+    let asked = null; try { asked = localStorage.getItem('aslHand'); } catch (e) {}
+    if (!asked) askHand();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHand); else initHand();
+  window.Hand3D = { viewer, snapshot, poses: P, setLeft, isLeft: () => left };
 })();

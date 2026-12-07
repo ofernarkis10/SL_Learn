@@ -94,7 +94,7 @@ a{color:inherit}
     <section class="card" aria-live="polite">
       <div class="target">
         <div class="big" id="tl">0</div>
-        <figure class="pic"><div id="pic"></div><figcaption id="picCap">יד תלת־ממדית, כמו במראה. גרור כדי לסובב, לחיצה כפולה לאיפוס.</figcaption></figure>
+        <figure class="pic"><div id="pic"></div><figcaption id="picCap">יד תלת־ממדית, כמו במראה. גרור כדי לסובב, לחיצה כפולה לאיפוס.<br><button type="button" id="handBtn">יד ימין · להחלפה</button></figcaption></figure>
         <div>
           <h2 id="tt">המספר 0</h2>
           <p class="desc" id="td"></p>
@@ -119,7 +119,7 @@ a{color:inherit}
   <section class="card">
     <h2 style="margin:0 0 10px;font-size:20px">בחירת מספר</h2>
     <div class="grid" id="grid"></div>
-    <p class="note">השרטוטים סכמטיים ומוצגים כמו במראה (יד ימין). המספר הקטן מתחת לכל כפתור הוא כמה פעמים הצלחת אותו בדפדפן הזה. מסגרת מקווקוות: סימן עם תנועה.</p>
+    <p class="note">השרטוטים סכמטיים ומוצגים כמו במראה, לפי היד שבחרת. המספר הקטן מתחת לכל כפתור הוא כמה פעמים הצלחת אותו בדפדפן הזה. מסגרת מקווקוות: סימן עם תנועה.</p>
   </section>
   <section class="card honest">
     <h2>מה הדף יודע ומה לא</h2>
@@ -268,6 +268,7 @@ function wrap(body,r,mv,k){
 // ---------- state & UI ----------
 const H3=(window.THREE&&window.Hand3D)?(()=>{try{return Hand3D.viewer($('pic'))}catch{return null}})():null;
 const thumbOf=k=>{if(H3){try{return `<img class="thumb" alt="" src="${Hand3D.snapshot(k,96)}">`}catch{}}return handSVG(k)};
+window.addEventListener('handchange',()=>renderGrid());
 function showPic(k){if(H3)H3.show(k);else $('pic').innerHTML=handSVG(k)}
 
 let target='A', word='', wpos=0, hold=0, done=false, frames=0;
