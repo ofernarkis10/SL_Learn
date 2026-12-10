@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>קצרנות Gregg, שיעור 1: עיצורים בסיסיים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Assistant:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient handwriting teacher next to you, short and specific.
+   IDEA: watch the stroke, trace it, then write it alone; the page reads your pen and says what it saw.
+   PICTURE: a squared writing pad where each square is one short stroke.
+   COLOUR and TYPE: same teal, white cards and coral as the other lessons. Rubik + Assistant.
+   LAYOUT: writing pad and coaching card side by side; stacks on narrow screens. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef4f5,#0a1f25);--card:light-dark(#fff,#12313a);--ink:light-dark(#0d2b33,#e6f1f3);
+--mute:light-dark(#4d6a71,#9dbac0);--teal:#0f5566;--coral:#ff6b57;--ok:#17945a;--bad:#c8402f;--line:light-dark(#d5e2e5,#24474f)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Arial,sans-serif}
+header{background:var(--teal);color:#fff;padding:22px max(4vw,16px) 26px}
+header .back{display:inline-block;color:#cfe6eb;font-size:15px;margin-bottom:6px}
+header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1;text-wrap:balance}
+header p{margin:6px 0 0;max-width:72ch;color:#cfe6eb}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;border-radius:0;min-height:42px}.seg button.on{background:var(--teal);color:#fff}
+.lbl{font-size:14px;color:var(--mute)}
+/* letter tiles */
+.tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{min-height:92px;padding:6px 4px;display:grid;justify-items:center;gap:2px;position:relative}
+.tile svg{width:64px;height:40px;overflow:visible}
+.tile svg path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font:700 18px Rubik,Arial,sans-serif;direction:ltr}
+.tile small{font-size:13px;color:var(--mute);line-height:1}
+.tile.on{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral) inset}
+.tile .done{position:absolute;top:4px;inset-inline-start:6px;color:var(--ok);font-weight:700;font-size:15px}
+/* pad */
+.steps{display:flex;gap:6px;margin:12px 0}
+.steps button{flex:1;min-height:46px;font-size:15px}
+.steps button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.steps button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,currentColor 18%,transparent);margin-inline-end:6px;font-size:13px}
+.pad{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:light-dark(#fbfdfd,#0e2a32);touch-action:none;user-select:none;-webkit-user-select:none}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pad .hint{position:absolute;bottom:8px;inset-inline:0;text-align:center;font-size:14px;color:var(--mute);pointer-events:none}
+.tools{margin-top:10px;justify-content:space-between}
+/* coach */
+.big{display:flex;align-items:center;gap:16px}
+.big .glyph{font:700 56px/1 Rubik,Arial,sans-serif;direction:ltr;color:var(--coral);min-width:1.2em;text-align:center}
+.big h2{margin:0;font-size:22px}
+.big p{margin:2px 0 0;color:var(--mute)}
+.instr{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--teal) 10%,transparent)}
+.dots{display:flex;gap:8px;margin-top:12px;align-items:center}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.dots i.ok{background:var(--ok);border-color:var(--ok)}
+.fb{margin-top:14px;padding:14px;border-radius:12px;min-height:64px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.fb.bad{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb.info{background:color-mix(in srgb,var(--teal) 8%,transparent);color:var(--mute)}
+.fb strong{font-family:Rubik,Arial,sans-serif}
+.meas{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px;color:var(--mute)}
+.meas span b{color:var(--ink);font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.opts button{min-height:56px;font:700 22px Rubik,Arial,sans-serif;direction:ltr}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;color:var(--mute);font-size:15px}
+.stats strong{color:var(--ink);font:600 20px Rubik,Arial,sans-serif}
+.honest ul{margin:0;padding-inline-start:1.2em;color:var(--mute);font-size:15px}
+.honest h2{font-size:18px;margin:0 0 6px}
+.honest li+li{margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">→ כל התרגולים</a>
+  <h1>קצרנות Gregg, שיעור 1: שמונה עיצורים בסיסיים</h1>
+  <p>K, G, R, L, N, M, T, D. לכל אות: צופים איך כותבים אותה, מעתיקים על קו מנחה שהולך ונעלם, ואז כותבים לבד. הדף בודק את מה שכתבת בעט ואומר מה לתקן. הכי נוח עם עט על טאבלט, אבל גם עכבר עובד.</p>
+</header>
+<main>
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="modes" role="group" aria-label="סוג תרגול">
+        <button data-m="lesson" class="on">שיעור לפי אות</button><button data-m="test">מבחן כתיבה</button><button data-m="read">קריאה</button>
+      </div>
+      <span class="lbl" id="tilesLbl">בחר אות. מומלץ לפי הסדר.</span>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <div class="top">
+    <section class="card">
+      <div class="steps" id="steps" role="group" aria-label="שלב">
+        <button data-s="watch" class="on"><span class="n">1</span>צפה</button>
+        <button data-s="trace"><span class="n">2</span>העתק על הקו</button>
+        <button data-s="write"><span class="n">3</span>כתוב לבד</button>
+      </div>
+      <div class="pad" id="pad"><canvas id="cv" dir="ltr" aria-label="משטח כתיבה"></canvas><div class="hint" id="padHint"></div></div>
+      <div class="row tools">
+        <div class="row">
+          <button id="clear">נקה</button>
+          <button id="check">בדוק</button>
+          <button id="replay">▶ הדגמה</button>
+        </div>
+        <label class="row lbl" style="gap:6px"><input type="checkbox" id="auto" checked> בדיקה אוטומטית כשמרימים את העט</label>
+      </div>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <div class="big">
+        <div class="glyph" id="glyph">K</div>
+        <div><h2 id="ltTitle"></h2><p id="ltSound"></p></div>
+      </div>
+      <div class="instr" id="instr"></div>
+      <div class="dots" id="dots"></div>
+      <div class="opts" id="opts" hidden></div>
+      <div class="fb info" id="fb">כאן יופיע המשוב.</div>
+      <div class="row" style="margin-top:12px">
+        <button class="pri" id="next" hidden>הבא</button>
+        <button id="again" hidden>התחל מחדש</button>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+  </div>
+
+  <div class="two">
+    <section class="card honest">
+      <h2>איך בנויים העיצורים האלה</h2>
+      <ul>
+        <li><strong>זוגות של קצר וארוך.</strong> K ו־G, R ו־L, N ו־M, T ו־D. הצורה זהה, והאורך מבדיל. הארוך הוא בערך פי שניים מהקצר. על המשטח, קו קצר הוא בערך משבצת אחת.</li>
+        <li><strong>קשת כמו גבעה:</strong> K ו־G. עולים ואז יורדים, משמאל לימין.</li>
+        <li><strong>קשת כמו קערה:</strong> R ו־L. יורדים ואז עולים, משמאל לימין. זו אותה קשת של K, הפוכה.</li>
+        <li><strong>קו אופקי:</strong> N ו־M. <strong>קו אלכסוני שעולה:</strong> T ו־D, תמיד מלמטה למעלה.</li>
+        <li>כל הסימנים נכתבים בתנועה אחת, בלי להרים את העט. שומרים על קשתות רדודות ונקיות.</li>
+      </ul>
+    </section>
+    <section class="card honest">
+      <h2>איך הבדיקה עובדת, ומה היא לא יודעת</h2>
+      <ul>
+        <li>הדף קולט את תנועת העט (נקודות וסדר הכתיבה), ומודד בה ארבעה דברים: כיוון הכתיבה, אורך הקו, הזווית ועומק הקשת וכיוונה. לפי המדידות הוא מחליט איזו אות כתבת.</li>
+        <li>בנוסף, הקו שלך מושווה לתבנית של האות הנכונה, נקודה מול נקודה, וזה ציון ההתאמה באחוזים.</li>
+        <li>האורך נמדד לפי המשבצות. אם תכתוב הכול גדול או קטן מדי, קצר וארוך יתבלבלו.</li>
+        <li>הבדיקה מיועדת לסימנים בודדים בשיעור הזה. היא לא קוראת כתב קצרנות חופשי.</li>
+        <li>כשיש עט, הדף מתעלם ממגע של כף היד במסך. התקדמות נשמרת בדפדפן הזה בלבד.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* ---------- the alphabet of this lesson ---------- */
+const SL=60*Math.PI/180;      // slant of T/D
+const DEP=0.26;               // curve depth relative to length
+const L={
+  K:{he:'ק',title:'K: קשת קצרה כמו גבעה',sound:'הצליל k, כמו ב־cake',kind:'arch',len:1,tip:'מתחילים משמאל, עולים בקשת רדודה ויורדים ימינה. אורך: משבצת אחת.'},
+  G:{he:'ג',title:'G: קשת ארוכה כמו גבעה',sound:'הצליל g, כמו ב־go',kind:'arch',len:2,tip:'אותה קשת כמו K, ארוכה פי שניים: בערך שתי משבצות.'},
+  R:{he:'ר',title:'R: קשת קצרה כמו קערה',sound:'הצליל r, כמו ב־red',kind:'bowl',len:1,tip:'מתחילים משמאל, יורדים בקשת רדודה ועולים ימינה. זה K הפוך. אורך: משבצת אחת.'},
+  L:{he:'ל',title:'L: קשת ארוכה כמו קערה',sound:'הצליל l, כמו ב־love',kind:'bowl',len:2,tip:'אותה קערה כמו R, ארוכה פי שניים: בערך שתי משבצות.'},
+  N:{he:'נ',title:'N: קו אופקי קצר',sound:'הצליל n, כמו ב־no',kind:'line',len:1,tip:'קו ישר משמאל לימין, באורך משבצת אחת.'},
+  M:{he:'מ',title:'M: קו אופקי ארוך',sound:'הצליל m, כמו ב־me',kind:'line',len:2,tip:'קו ישר משמאל לימין, ארוך פי שניים מ־N.'},
+  T:{he:'ט',title:'T: קו קצר שעולה באלכסון',sound:'הצליל t, כמו ב־tea',kind:'slant',len:1,tip:'קו ישר מלמטה־שמאל ללמעלה־ימין, בשיפוע של כתב יד רגיל. אורך: משבצת אחת.'},
+  D:{he:'ד',title:'D: קו ארוך שעולה באלכסון',sound:'הצליל d, כמו ב־day',kind:'slant',len:2,tip:'אותו קו עולה כמו T, ארוך פי שניים.'},
+};
+const ORDER=['K','G','R','L','N','M','T','D'];
+const KIND_HE={arch:'קשת כמו גבעה',bowl:'קשת כמו קערה',line:'קו אופקי',slant:'קו עולה באלכסון'};
+const byShape=(kind,len)=>ORDER.find(k=>L[k].kind===kind&&L[k].len===len);
+
+/* ---------- geometry ---------- */
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function pathLen(p){let d=0;for(let i=1;i<p.length;i++)d+=dist(p[i-1],p[i]);return d}
+function resample(pts,n){
+  const p=pts.map(q=>({x:q.x,y:q.y}));
+  if(p.length<2)return Array.from({length:n},()=>({...p[0]}));
+  const I=pathLen(p)/(n-1);if(I===0)return Array.from({length:n},()=>({...p[0]}));
+  let D=0;const out=[{...p[0]}];
+  for(let i=1;i<p.length;i++){
+    const d=dist(p[i-1],p[i]);
+    if(D+d>=I){const t=(I-D)/d;const q={x:p[i-1].x+t*(p[i].x-p[i-1].x),y:p[i-1].y+t*(p[i].y-p[i-1].y)};out.push(q);p.splice(i,0,q);D=0}
+    else D+=d;
+  }
+  while(out.length<n)out.push({...p[p.length-1]});
+  return out.slice(0,n);
+}
+// template points, in squares, y pointing up, starting at (0,0)
+const TPL={};
+function tpl(k){
+  if(TPL[k])return TPL[k];
+  const {kind,len}=L[k],raw=[];
+  for(let i=0;i<=120;i++){const t=i/120;let x,y;
+    if(kind==='line'){x=t*len;y=0}
+    else if(kind==='slant'){x=t*len*Math.cos(SL);y=t*len*Math.sin(SL)}
+    else if(kind==='arch'){x=t*len;y=DEP*len*Math.sin(Math.PI*Math.pow(t,1.35))}
+    else{x=t*len;y=-DEP*len*Math.sin(Math.PI*Math.pow(t,0.74))}
+    raw.push({x,y})}
+  return TPL[k]=resample(raw,64);
+}
+function bbox(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of p){a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}return{x0:a,y0:b,x1:c,y1:d}}
+
+/* features of a stroke given in squares (y up) */
+function features(p){
+  const a=p[0],b=p[p.length-1],dx=b.x-a.x,dy=b.y-a.y,c=Math.hypot(dx,dy)||1e-6;
+  let mx=0,mn=0;
+  for(const q of p){const s=(dx*(q.y-a.y)-dy*(q.x-a.x))/c;if(s>mx)mx=s;if(s<mn)mn=s}
+  const dev=mx>-mn?mx:mn;
+  return{c,ang:Math.atan2(dy,dx)*180/Math.PI,b:dev/c,path:pathLen(p)};
+}
+/* decide what the stroke reads as */
+function classify(f){
+  const r={f,notes:[]};
+  if(f.c<0.4){r.issue='small';return r}
+  const A=f.ang,ab=Math.abs(f.b),curve=ab>=0.1;
+  if(Math.abs(A)>=150){r.issue='reverse';return r}
+  if(A<=-95&&A>-150){r.issue='down';return r}
+  if(A<-30&&A>-95){r.issue='downRight';return r}
+  if(A>=95){r.issue='upLeft';return r}
+  if(A<0&&A>=-30&&!curve&&A<-20){r.notes.push('tiltDown')}
+  if(A<=28&&A>=-30){r.fam=curve?(f.b>0?'arch':'bowl'):'line'}
+  else if(A<40){ // between flat and slant
+    if(curve)r.fam=f.b>0?'arch':'bowl';else{r.fam=A<34?'line':'slant';r.notes.push('between')}
+  }else{r.fam='slant';if(ab>=0.14)r.notes.push('slantCurved')}
+  if(r.fam==='line'&&ab>=0.07)r.notes.push('lineBent');
+  if((r.fam==='arch'||r.fam==='bowl')&&ab<0.13)r.notes.push('shallow');
+  if((r.fam==='arch'||r.fam==='bowl')&&ab>0.5)r.notes.push('deep');
+  r.len=f.c<1.45?1:2;
+  if(f.c>3.2)r.notes.push('tooLong');
+  if(r.len===1&&f.c>1.3||r.len===2&&f.c<1.6)r.notes.push('lenBorder');
+  r.letter=byShape(r.fam,r.len);
+  return r;
+}
+/* template match score against the target, after aligning start points */
+function score(p,k){
+  const t=tpl(k),len=L[k].len;let d=0;
+  for(let i=0;i<64;i++)d+=Math.hypot(p[i].x-p[0].x-t[i].x,p[i].y-p[0].y-t[i].y);
+  d/=64;return Math.max(0,Math.round(100*(1-d/(0.45*len))));
+}
+function judge(target,pts){
+  const r=classify(features(pts)),T=L[target];
+  r.score=r.issue?0:score(pts,target);
+  r.pass=!r.issue&&r.letter===target;
+  r.msg=message(target,r);
+  return r;
+}
+function message(k,r){
+  const T=L[k];
+  switch(r.issue){
+    case 'small':return 'הסימן קטן מדי. קו קצר הוא בערך משבצת אחת, וארוך בערך שתיים.';
+    case 'reverse':return 'כתבת מימין לשמאל. ב־Gregg כותבים קדימה, משמאל לימין, כמו באנגלית.';
+    case 'down':return T.kind==='slant'?`כתבת מלמעלה למטה. ${k} נכתב כלפי מעלה: מתחילים למטה משמאל ועולים ימינה.`:'כתבת באלכסון כלפי מטה. בשיעור הזה אין קו שיורד.';
+    case 'downRight':return 'הקו יורד ימינה. אין עיצור כזה בשיעור הזה. '+T.tip;
+    case 'upLeft':return 'הקו עולה שמאלה. ב־Gregg כותבים קדימה, משמאל לימין.';
+  }
+  const D=L[r.letter],extra=[];
+  const lenMsg=T.len===1?`${k} קצר, בערך משבצת אחת.`:`${k} ארוך, בערך שתי משבצות.`;
+  if(r.letter===k){
+    if(r.notes.includes('shallow'))extra.push('הקשת רדודה מאוד. כדאי שתהיה קצת יותר ברורה.');
+    if(r.notes.includes('deep'))extra.push('הקשת עמוקה מדי. ב־Gregg הקשתות רדודות.');
+    if(r.notes.includes('lineBent'))extra.push('הקו מעט מעוקל. נסה לכתוב אותו ישר.');
+    if(r.notes.includes('slantCurved'))extra.push('הקו מעט מעוקל. T ו־D הם קווים ישרים.');
+    if(r.notes.includes('between'))extra.push(T.kind==='line'?'הקו קצת עולה. N ו־M שטוחים.':'הקו קצת שטוח. T ו־D עולים יותר בחדות.');
+    if(r.notes.includes('lenBorder'))extra.push(T.len===1?'האורך קרוב לגבול של הארוך. כתוב קצת יותר קצר.':'האורך קרוב לגבול של הקצר. כתוב קצת יותר ארוך.');
+    if(r.notes.includes('tooLong'))extra.push('הקו ארוך מאוד. שתי משבצות מספיקות.');
+    return 'נכון, זה '+k+'.'+(extra.length?' '+extra.join(' '):' צורה, כיוון ואורך טובים.');
+  }
+  let m='';
+  if(D.kind===T.kind){
+    m=T.len===1?`הקו ארוך מדי, וכך הוא נקרא ${r.letter}. `:`הקו קצר מדי, וכך הוא נקרא ${r.letter}. `;
+    return m+lenMsg;
+  }
+  const reads=`וכך זה נקרא ${r.letter}.`;
+  if(T.kind==='arch'&&D.kind==='bowl')m=`הקשת פונה כמו קערה, ${reads} ${k} היא קשת כמו גבעה: עולים ואז יורדים.`;
+  else if(T.kind==='bowl'&&D.kind==='arch')m=`הקשת פונה כמו גבעה, ${reads} ${k} היא קשת כמו קערה: יורדים ואז עולים.`;
+  else if((T.kind==='arch'||T.kind==='bowl')&&D.kind==='line')m=`יצא קו כמעט ישר, ${reads} ${k} צריך קשת ברורה.`;
+  else if(T.kind==='line'&&(D.kind==='arch'||D.kind==='bowl'))m=`יצאה קשת, ${reads} ${k} הוא קו ישר.`;
+  else if(T.kind==='line'&&D.kind==='slant')m=`הקו עולה באלכסון, ${reads} ${k} הוא קו אופקי.`;
+  else if(T.kind==='slant'&&D.kind==='line')m=`הקו שטוח מדי, ${reads} ${k} עולה באלכסון.`;
+  else if(T.kind==='slant')m=`יצאה קשת אופקית, ${reads} ${k} הוא קו ישר שעולה באלכסון.`;
+  else m=`הקו עולה באלכסון, ${reads} ${k} היא קשת אופקית.`;
+  if(D.len!==T.len)m+=' וגם האורך: '+lenMsg;
+  return m;
+}
+
+/* ---------- canvas ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),pad=$('pad');
+let W=0,H=0,S=60,ox=0,oy=0;
+const dark=matchMedia('(prefers-color-scheme: dark)');
+const col=()=>dark.matches?{ink:'#e6f1f3',grid:'#1d4049',base:'#2f6170',guide:'#5fb2c4',ok:'#3fcf8a',bad:'#ff7a68',coral:'#ff6b57'}:{ink:'#0d2b33',grid:'#e2ecee',base:'#b7cdd2',guide:'#0f5566',ok:'#17945a',bad:'#c8402f',coral:'#ff6b57'};
+function resize(){
+  const r=pad.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  S=Math.round(Math.max(36,Math.min(84,W/9)));
+  placeOrigin();redraw();
+}
+function placeOrigin(){
+  const b=bbox(tpl(cur));
+  ox=Math.round((W/2-(b.x0+b.x1)/2*S)/S)*S;
+  oy=Math.round((H/2+(b.y0+b.y1)/2*S)/S)*S;
+}
+const toPx=q=>({x:ox+q.x*S,y:oy-q.y*S});
+const toSq=q=>({x:(q.x-ox)/S,y:(oy-q.y)/S});
+function grid(){
+  const c=col();ctx.clearRect(0,0,W,H);ctx.lineWidth=1;ctx.strokeStyle=c.grid;ctx.beginPath();
+  for(let x=ox%S;x<W;x+=S){ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,H)}
+  for(let y=oy%S;y<H;y+=S){ctx.moveTo(0,y+.5);ctx.lineTo(W,y+.5)}
+  ctx.stroke();
+  ctx.strokeStyle=c.base;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,oy+.5);ctx.lineTo(W,oy+.5);ctx.stroke();
+}
+function polyline(pts,color,w,alpha=1,dash){
+  if(pts.length<2)return;ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';
+  if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(const p of pts)ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();
+}
+function arrow(at,dir,color,size,alpha=1){
+  const a=Math.atan2(dir.y,dir.x);ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.translate(at.x,at.y);ctx.rotate(a);
+  ctx.beginPath();ctx.moveTo(size,0);ctx.lineTo(-size*.7,size*.65);ctx.lineTo(-size*.7,-size*.65);ctx.closePath();ctx.fill();ctx.restore();
+}
+function dot(at,color,r,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.arc(at.x,at.y,r,0,7);ctx.fill();ctx.restore()}
+// draw a letter template in px, optionally only the first fraction, with start dot and direction arrow
+function drawSign(k,{origin,frac=1,alpha=1,color,width,arrowMid=true,start=true,dash}={}){
+  const c=col(),o=origin||{x:ox,y:oy},t=tpl(k);
+  const pts=t.map(q=>({x:o.x+q.x*S,y:o.y-q.y*S}));
+  const n=Math.max(2,Math.round(frac*(pts.length-1))+1),part=pts.slice(0,n);
+  polyline(part,color||c.guide,width||Math.max(5,S*.09),alpha,dash);
+  if(start)dot(pts[0],c.ok,Math.max(5,S*.08),Math.min(1,alpha*1.6));
+  if(frac<1){const i=n-1;arrow(part[i],{x:part[i].x-part[i-1].x,y:part[i].y-part[i-1].y},c.coral,S*.16)}
+  else if(arrowMid){const i=Math.round(pts.length*.55);arrow(pts[i],{x:pts[i+1].x-pts[i-1].x,y:pts[i+1].y-pts[i-1].y},c.coral,S*.15,Math.min(1,alpha*1.8))}
+}
+
+/* ---------- pen input ---------- */
+let strokes=[],drawing=null,penSeen=false,autoT=0,overlay=null,locked=false;
+function evPt(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure||.5}}
+cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'&&penSeen)return;      // palm rejection once a pen was used
+  if(e.pointerType==='pen')penSeen=true;
+  if(locked||!canWrite())return;
+  e.preventDefault();clearTimeout(autoT);
+  if(overlay){overlay=null;strokes=[]}
+  cv.setPointerCapture(e.pointerId);drawing={id:e.pointerId,pts:[evPt(e)]};strokes.push(drawing.pts);redraw();
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(const ev of (evs.length?evs:[e]))drawing.pts.push(evPt(ev));
+  redraw();
+});
+function endStroke(e){
+  if(!drawing||e.pointerId!==drawing.id)return;drawing=null;
+  if($('auto').checked)autoT=setTimeout(check,650);
+}
+cv.addEventListener('pointerup',endStroke);cv.addEventListener('pointercancel',endStroke);
+['touchstart','touchmove'].forEach(t=>cv.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+
+function inkWidth(p){return 2+5*(p.p||.5)}
+function drawInk(color){
+  for(const s of strokes){
+    if(s.length===1){dot(s[0],color,3);continue}
+    ctx.save();ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineJoin='round';
+    for(let i=1;i<s.length;i++){ctx.lineWidth=inkWidth(s[i]);ctx.beginPath();ctx.moveTo(s[i-1].x,s[i-1].y);ctx.lineTo(s[i].x,s[i].y);ctx.stroke()}
+    ctx.restore();
+  }
+}
+
+/* ---------- state ---------- */
+const GUIDE=[.6,.32,.14],NEED=3,KEY='greggL1';
+let mode='lesson',cur='K',step='watch',count=0,anim=0;
+let prog={done:{},stats:{}};
+try{prog=Object.assign(prog,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch{}};
+function record(k,ok){const s=prog.stats[k]||(prog.stats[k]={ok:0,bad:0});ok?s.ok++:s.bad++;save()}
+let test=null,read=null;
+
+function canWrite(){return mode==='test'?!!test&&!test.over:mode==='lesson'&&step!=='watch'}
+
+function redraw(){
+  const c=col();grid();
+  if(mode==='read'){if(read&&read.k)drawSign(read.k,{origin:read.o,arrowMid:false,start:false,color:c.ink,width:4});return}
+  if(mode==='lesson'){
+    if(step==='watch'&&!anim)drawSign(cur);
+    if(step==='trace')drawSign(cur,{alpha:GUIDE[Math.min(count,GUIDE.length-1)]});
+  }
+  if(overlay){
+    drawInk(overlay.pass?c.ok:c.bad);
+    if(!overlay.pass&&overlay.start)drawSign(overlay.k,{origin:overlay.start,alpha:.55,color:c.ok,dash:[8,8],width:3,start:false});
+  }else drawInk(c.ink);
+}
+
+function animate(){
+  cancelAnimationFrame(anim);anim=0;
+  if(mode!=='lesson'||step!=='watch'){redraw();return}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){redraw();return}
+  const dur=900*L[cur].len+300,pause=900;let t0=performance.now(),loops=0;
+  const tick=now=>{
+    let e=now-t0;
+    if(e>dur+pause){loops++;t0=now;e=0;if(loops>=3){anim=0;redraw();return}}
+    grid();drawSign(cur,{frac:Math.min(1,e/dur),arrowMid:false});
+    if(e>dur)drawSign(cur);
+    anim=requestAnimationFrame(tick);
+  };
+  anim=requestAnimationFrame(tick);
+}
+
+/* ---------- checking ---------- */
+function mainStroke(){
+  let best=null,bl=-1;for(const s of strokes){const l=pathLen(s);if(l>bl){bl=l;best=s}}
+  return best;
+}
+function check(){
+  clearTimeout(autoT);
+  if(!strokes.length||!canWrite()||overlay)return;
+  const raw=mainStroke();
+  if(raw.length<2){showFb('bad','נקודה לבד היא לא עיצור. כתוב קו בתנועה אחת.');strokes=[];redraw();return}
+  const pts=resample(raw.map(toSq),64);
+  const k=mode==='test'?test.k:cur;
+  const r=judge(k,pts);
+  let pass=r.pass,msg=r.msg;
+  if(strokes.filter(s=>pathLen(s)>S*.25).length>1)msg+=' שים לב: כתבת בכמה תנועות. בדקתי רק את הקו הארוך. כל עיצור נכתב בתנועה אחת.';
+  if(mode==='lesson'&&step==='trace'&&pass){
+    const t=tpl(k);let d=0;for(let i=0;i<64;i++)d+=Math.hypot(pts[i].x-t[i].x,pts[i].y-t[i].y);d/=64;
+    if(d>0.38){pass=false;msg=`הצורה נכונה, אבל התרחקת מהקו המנחה. נסה לכתוב ממש עליו, החל מהנקודה הירוקה.`}
+  }
+  overlay={pass,k,start:raw[0]};locked=true;redraw();
+  showFb(pass?'ok':'bad',msg,r);
+  if(mode==='lesson')lessonResult(pass);else testResult(pass,r);
+}
+function showFb(cls,msg,r){
+  const fb=$('fb');fb.className='fb '+cls;
+  fb.innerHTML='';const s=document.createElement('strong');s.textContent=cls==='ok'?'✓ ':cls==='bad'?'✗ ':'';fb.append(s,document.createTextNode(msg));
+  if(r&&!r.issue){
+    const m=document.createElement('div');m.className='meas';
+    const add=(a,b)=>{const sp=document.createElement('span');sp.append(a+': ');const bb=document.createElement('b');bb.textContent=b;sp.append(bb);m.append(sp)};
+    add('נקרא כמו',r.letter||'?');add('צורה',KIND_HE[r.fam]||'?');
+    add('אורך',r.f.c.toFixed(1)+' משבצות');add('זווית',Math.round(r.f.ang)+'°');
+    add('עומק קשת',Math.round(Math.abs(r.f.b)*100)+'%');add('התאמה לתבנית',r.score+'%');
+    fb.append(m);
+  }
+}
+
+/* ---------- lesson mode ---------- */
+function lessonResult(pass){
+  record(cur,pass);
+  if(pass)count++;
+  renderDots();
+  setTimeout(()=>{
+    overlay=null;strokes=[];locked=false;
+    if(count>=NEED){
+      if(step==='trace'){setStep('write');showFb('ok','מצוין. עכשיו בלי קו מנחה: כתוב את '+cur+' לבד, 3 פעמים.')}
+      else if(step==='write'){
+        prog.done[cur]=true;save();renderTiles();
+        const nx=ORDER.find(k=>!prog.done[k]);
+        showFb('ok',`סיימת את ${cur}.`+(nx?` האות הבאה: ${nx}.`:' סיימת את כל העיצורים בשיעור. נסה את מבחן הכתיבה ואת הקריאה.'));
+        $('next').hidden=!nx;$('next').textContent=nx?'לאות הבאה: '+nx:'';
+        $('next').onclick=()=>selectLetter(nx);
+        locked=true;
+      }
+    }
+    redraw();
+  },pass?900:1700);
+}
+function setStep(s){
+  step=s;count=0;overlay=null;strokes=[];locked=false;$('next').hidden=true;
+  document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+  const T=L[cur];
+  const instr={
+    watch:`צפה איך כותבים את ${cur}. הנקודה הירוקה היא ההתחלה, והחץ מראה את הכיוון. ${T.tip}`,
+    trace:`כתוב בעט ממש על הקו המנחה, מהנקודה הירוקה בכיוון החץ. הקו ייעלם בהדרגה. צריך ${NEED} הצלחות.`,
+    write:`כתוב את ${cur} לבד, בכל מקום על המשטח. השתמש במשבצות כדי לשמור על האורך. צריך ${NEED} הצלחות.`
+  }[s];
+  $('instr').textContent=instr;
+  $('padHint').textContent=s==='watch'?'':'כתוב כאן';
+  if(s==='watch')showFb('info','כשהבנת את הצורה, עבור לשלב 2.');
+  renderDots();animate();
+}
+function renderDots(){
+  const d=$('dots');d.innerHTML='';
+  if(mode!=='lesson'||step==='watch'){d.hidden=true;return}
+  d.hidden=false;const l=document.createElement('span');l.className='lbl';l.textContent='הצלחות:';d.append(l);
+  for(let i=0;i<NEED;i++){const x=document.createElement('i');if(i<count)x.className='ok';d.append(x)}
+}
+function selectLetter(k){
+  cur=k;$('glyph').textContent=k;$('ltTitle').textContent=L[k].title;$('ltSound').textContent=L[k].sound;
+  renderTiles();placeOrigin();setStep('watch');
+}
+
+/* ---------- writing test ---------- */
+function pick(prev){
+  const w=ORDER.map(k=>{const s=prog.stats[k]||{ok:0,bad:0};return k===prev?0:1+3*s.bad/(s.ok+s.bad+1)});
+  let r=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<ORDER.length;i++){r-=w[i];if(r<=0)return ORDER[i]}return ORDER[0];
+}
+function startTest(){
+  test={n:0,ok:0,total:10,k:pick(),over:false,first:true};nextTest(true);
+}
+function nextTest(first){
+  overlay=null;strokes=[];locked=false;$('next').hidden=true;$('again').hidden=true;
+  if(!first){test.n++;test.k=pick(test.k)}
+  if(test.n>=test.total){
+    test.over=true;
+    showFb(test.ok>=8?'ok':'info',`סיימת: ${test.ok} נכונות מתוך ${test.total}. האותיות שטעית בהן יופיעו יותר בפעם הבאה.`);
+    $('again').hidden=false;$('glyph').textContent='✓';$('ltTitle').textContent='המבחן הסתיים';$('ltSound').textContent='';redraw();return;
+  }
+  const k=test.k;$('glyph').textContent=k;$('ltTitle').textContent='כתוב את '+k;$('ltSound').textContent=L[k].sound;
+  $('instr').textContent='כתוב את העיצור בתנועה אחת, בלי קו מנחה. יש ניסיון אחד לכל אות.';
+  showFb('info',`שאלה ${test.n+1} מתוך ${test.total}.`);renderStats();redraw();
+}
+function testResult(pass){
+  record(test.k,pass);if(pass)test.ok++;renderStats();
+  $('next').hidden=false;$('next').textContent=test.n+1>=test.total?'לתוצאה':'הבא';$('next').onclick=()=>nextTest();
+  if(pass)setTimeout(()=>{if(overlay&&overlay.pass&&mode==='test')nextTest()},1100);
+}
+
+/* ---------- reading ---------- */
+function startRead(){read={n:0,ok:0,total:10,k:null,o:null,ans:false};nextRead()}
+function nextRead(){
+  $('next').hidden=true;$('again').hidden=true;
+  if(read.n>=read.total){read.k=null;showFb(read.ok>=8?'ok':'info',`סיימת: ${read.ok} נכונות מתוך ${read.total}.`);$('again').hidden=false;$('opts').hidden=true;redraw();return}
+  let k;do{k=ORDER[Math.floor(Math.random()*8)]}while(k===read.k);
+  read.k=k;read.ans=false;
+  const b=bbox(tpl(k)),jx=(Math.random()-.5)*S*1.5,jy=(Math.random()-.5)*S*.6;
+  read.o={x:W/2-(b.x0+b.x1)/2*S+jx,y:H/2+(b.y0+b.y1)/2*S+jy};
+  $('glyph').textContent='?';$('ltTitle').textContent='איזה עיצור זה?';$('ltSound').textContent=`שאלה ${read.n+1} מתוך ${read.total}`;
+  $('instr').textContent='הסתכל על הצורה, על הכיוון ועל האורך לפי המשבצות, ובחר את האות.';
+  renderOpts();showFb('info','בחר תשובה.');renderStats();redraw();
+}
+function renderOpts(){
+  const o=$('opts');o.innerHTML='';o.hidden=false;
+  for(const k of ORDER){const b=document.createElement('button');b.textContent=k;b.onclick=()=>answerRead(k,b);o.append(b)}
+}
+function answerRead(k,btn){
+  if(read.ans)return;read.ans=true;const ok=k===read.k;
+  if(ok)read.ok++;record(read.k,ok);
+  btn.classList.add(ok?'ok':'bad');
+  if(!ok)[...$('opts').children].find(b=>b.textContent===read.k).classList.add('ok');
+  const T=L[read.k];
+  showFb(ok?'ok':'bad',ok?`נכון, זה ${read.k}: ${KIND_HE[T.kind]}, ${T.len===1?'קצר':'ארוך'}.`:`זה ${read.k}: ${KIND_HE[T.kind]}, ${T.len===1?'קצר (משבצת אחת)':'ארוך (שתי משבצות)'}.`);
+  $('glyph').textContent=read.k;read.n++;renderStats();
+  $('next').hidden=false;$('next').textContent=read.n>=read.total?'לתוצאה':'הבא';$('next').onclick=nextRead;
+  if(ok)setTimeout(()=>{if(read&&read.ans&&mode==='read'&&!$('next').hidden)nextRead()},1000);
+}
+
+/* ---------- chrome ---------- */
+function renderStats(){
+  const s=$('stats');s.innerHTML='';
+  const add=(t,v)=>{const sp=document.createElement('span');sp.append(t+' ');const b=document.createElement('strong');b.textContent=v;sp.append(b);s.append(sp)};
+  if(mode==='test'&&test)add('נכונות:',`${test.ok} / ${Math.min(test.n+(overlay?1:0),test.total)}`);
+  else if(mode==='read'&&read)add('נכונות:',`${read.ok} / ${read.n}`);
+  else{add('אותיות שסיימת:',`${ORDER.filter(k=>prog.done[k]).length} / 8`)}
+}
+function svgFor(k){
+  const t=tpl(k),b=bbox(t),sc=26,w=(b.x1-b.x0)*sc,h=(b.y1-b.y0)*sc;
+  const d=t.map((q,i)=>(i?'L':'M')+((q.x-b.x0)*sc-w/2+32).toFixed(1)+' '+((b.y1-q.y)*sc-h/2+20).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 64 40" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+function renderTiles(){
+  const el=$('tiles');el.innerHTML='';
+  for(const k of ORDER){
+    const b=document.createElement('button');b.className='tile'+(mode==='lesson'&&k===cur?' on':'');
+    b.innerHTML=svgFor(k)+`<b>${k}</b><small>${L[k].he}</small>`+(prog.done[k]?'<span class="done" aria-label="הושלם">✓</span>':'');
+    b.disabled=mode!=='lesson';b.onclick=()=>selectLetter(k);el.append(b);
+  }
+  renderStats();
+}
+function setMode(m){
+  mode=m;cancelAnimationFrame(anim);anim=0;overlay=null;strokes=[];locked=false;
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('steps').hidden=m!=='lesson';$('replay').hidden=m!=='lesson';$('opts').hidden=m!=='read';
+  $('clear').hidden=$('check').hidden=m==='read';
+  $('next').hidden=true;$('again').hidden=true;$('dots').hidden=m!=='lesson';
+  $('tilesLbl').textContent=m==='lesson'?'בחר אות. מומלץ לפי הסדר.':m==='test'?'מבחן: 10 אותיות באקראי. אותיות שטעית בהן מופיעות יותר.':'קריאה: מוצג סימן, ואתה בוחר איזו אות זו.';
+  $('padHint').textContent=m==='test'?'כתוב כאן':'';
+  renderTiles();
+  if(m==='lesson')selectLetter(cur);else if(m==='test'){placeOrigin();startTest()}else startRead();
+}
+$('modes').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==mode)setMode(b.dataset.m)};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)setStep(b.dataset.s)};
+$('clear').onclick=()=>{clearTimeout(autoT);if(overlay&&!overlay.pass&&mode==='lesson'){overlay=null;locked=false}if(!locked){strokes=[];overlay=null}redraw()};
+$('check').onclick=check;
+$('replay').onclick=()=>{if(step!=='watch')setStep('watch');else animate()};
+$('again').onclick=()=>mode==='test'?startTest():startRead();
+dark.addEventListener('change',redraw);
+new ResizeObserver(()=>{resize();if(mode==='lesson'&&step==='watch')animate()}).observe(pad);
+
+const firstOpen=ORDER.find(k=>!prog.done[k])||'K';
+cur=firstOpen;resize();setMode('lesson');
+// expose for testing
+window.__gregg={judge,tpl,resample,classify,features,geom:()=>({ox,oy,S})};
+}
+</script>
+</body>
+</html>
