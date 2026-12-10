@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מילים ראשונות ב־ASL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Assistant:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a first class, warm and plain.
+   IDEA: a stack of vocabulary cards on the table, with the hand beside them.
+   PICTURE: the 3D hand showing the sign's handshape, the card with word, meaning and how to sign it.
+   COLOUR and TYPE: same teal, white cards and coral as the other lessons. Rubik + Assistant.
+   LAYOUT: hand stage and card side by side; stacks on phones; word chips below. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef4f5,#0a1f25);--card:light-dark(#fff,#12313a);--ink:light-dark(#0d2b33,#e6f1f3);
+--mute:light-dark(#4d6a71,#9dbac0);--teal:#0f5566;--coral:#ff6b57;--ok:#17945a;--bad:#c8402f;--line:light-dark(#d5e2e5,#24474f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Arial,sans-serif}
+header{background:var(--teal);color:#fff;padding:22px max(4vw,16px) 26px}
+header .back{display:inline-block;color:#cfe6eb;font-size:15px;margin-bottom:6px}
+header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1;text-wrap:balance}
+header p{margin:6px 0 0;max-width:72ch;color:#cfe6eb}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid;gap:20px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stage{aspect-ratio:1;max-height:56vh;width:100%;margin:0 auto;border-radius:14px;
+  background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--teal) 16%,transparent),transparent 72%)}
+.hs{text-align:center;color:var(--mute);font-size:15px;margin:6px 0 0}
+.hs b{color:var(--ink);font-family:Rubik,Arial,sans-serif}
+#handBtn{margin:8px auto 0;display:block;min-height:36px;font-size:14px}
+button,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.gloss{font:700 clamp(34px,6vw,52px)/1.05 Rubik,Arial,sans-serif;direction:ltr;text-align:start;margin:0;color:var(--coral)}
+.he{font:600 24px Rubik,Arial,sans-serif;margin:4px 0 12px}
+.how{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.how li{display:grid;grid-template-columns:6.5em 1fr;gap:8px}
+.how li span{color:var(--mute)}
+.tip{background:color-mix(in srgb,var(--teal) 9%,transparent);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+a.vid{display:inline-flex;align-items:center;gap:6px;color:var(--teal);font-weight:600}
+:root[data-theme=dark] a.vid{color:#7fd0e0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;direction:ltr}
+.chips button{min-height:40px;padding:0 12px;font:600 15px Rubik,Arial,sans-serif}
+.chips button.on{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral) inset}
+.chips button.k{background:color-mix(in srgb,var(--ok) 14%,var(--card));border-color:var(--ok)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.opts button{min-height:64px;display:grid;place-items:center;line-height:1.2;padding:6px}
+.opts button b{font:700 19px Rubik,Arial,sans-serif;direction:ltr}
+.opts button small{color:var(--mute);font-size:14px}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opts button.ok small{color:#e6fff0}
+.opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff}.opts button.bad small{color:#ffe9e6}
+.stats{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;color:var(--mute);font-size:15px}
+.stats strong{color:var(--ink);font:600 20px Rubik,Arial,sans-serif}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.gl{direction:ltr;text-align:left;font:600 16px Rubik,Arial,sans-serif;white-space:nowrap}
+.note{color:var(--mute);font-size:15px;margin:8px 0 0}
+.honest ul{margin:0;padding-inline-start:1.2em;color:var(--mute);font-size:15px}
+.honest h2{font-size:18px;margin:0 0 6px}
+@media(max-width:600px){.how li{grid-template-columns:1fr}.opts{grid-template-columns:minmax(0,1fr)}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{border:0;padding:2px 0;white-space:normal}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">→ כל התרגולים</a>
+  <h1>מילים ראשונות: היכרות ושיחה ראשונה</h1>
+  <p>זה הנושא שבו פותחים כמעט כל קורס ASL: לומדים להגיד שלום, לשאול איך קוראים למישהו, אם הוא חירש או שומע, ולמה הוא לומד שפת סימנים. אוצר המילים מבוסס על השיעור הראשון של ASL University (Lifeprint) ועל רשימת המילים למתחילים של Start ASL.</p>
+</header>
+<main>
+  <div class="tabs" role="tablist">
+    <button class="on" data-t="cards" role="tab">כרטיסיות לימוד</button>
+    <button data-t="quiz" role="tab">חידון</button>
+    <button data-t="sent" role="tab">משפטים לתרגול</button>
+  </div>
+  <div class="top" id="mainTop">
+    <section class="card">
+      <div class="stage" id="stage"></div>
+      <p class="hs" id="hsLine"></p>
+      <button type="button" id="handBtn">יד ימין · להחלפה</button>
+      <p class="note" style="text-align:center">היד מראה רק את צורת כף היד, כמו במראה. את המיקום והתנועה כדאי לראות בסרטון.</p>
+    </section>
+
+    <section class="card" id="cardsView" aria-live="polite">
+      <p class="gloss" id="gloss"></p>
+      <p class="he" id="he"></p>
+      <ul class="how">
+        <li><span>צורת היד</span><div id="dShape"></div></li>
+        <li><span>מיקום</span><div id="dLoc"></div></li>
+        <li><span>תנועה</span><div id="dMove"></div></li>
+      </ul>
+      <div class="tip" id="dTip" hidden></div>
+      <div class="row">
+        <a class="vid" id="vid" target="_blank" rel="noopener">▶ סרטון של הסימן ב־SignASL</a>
+        <a class="vid" id="vid2" target="_blank" rel="noopener">ב־Lifeprint</a>
+      </div>
+      <div class="row">
+        <button id="prev">→ הקודמת</button>
+        <button class="pri" id="next">הבאה ←</button>
+        <button id="known">ידעתי ✓</button>
+        <button id="shuf">ערבב</button>
+      </div>
+      <p class="note" id="knownLine"></p>
+    </section>
+
+    <section class="card" id="quizView" hidden aria-live="polite">
+      <h2 style="margin:0 0 6px;font-size:22px">איזו מילה זו?</h2>
+      <p class="note" style="margin-top:0">היד מראה את צורת כף היד, וכאן מתוארים המיקום והתנועה.</p>
+      <ul class="how" style="margin-top:10px">
+        <li><span>מיקום</span><div id="qLoc"></div></li>
+        <li><span>תנועה</span><div id="qMove"></div></li>
+      </ul>
+      <div class="opts" id="opts"></div>
+      <div class="row">
+        <button class="pri" id="qNext" hidden>שאלה הבאה</button>
+      </div>
+      <div class="stats">
+        <span>נכונות: <strong id="sOk">0</strong> מתוך <strong id="sAll">0</strong></span>
+        <span>רצף: <strong id="sStreak">0</strong></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" id="sentView" hidden>
+    <h2 style="margin:0 0 6px;font-size:22px">משפטים לתרגול</h2>
+    <p class="note" style="margin-top:0">ב־ASL מילת השאלה באה בדרך כלל בסוף המשפט, ושואלים גם בפנים. בשאלות של כן או לא מרימים גבות, ובשאלות עם מה, איפה, מי ולמה מורידים ומכווצים גבות. כתוב כאן בשיטת "גלוס", כלומר מילה באנגלית לכל סימן.</p>
+    <table class="stack">
+      <thead><tr><th>הסימנים (גלוס)</th><th>בעברית</th><th>הבעת פנים</th></tr></thead>
+      <tbody id="sent"></tbody>
+    </table>
+    <p class="note">המשפטים לקוחים מדפי התרגול של <a href="https://www.lifeprint.com/asl101/lessons/lesson01.htm" target="_blank" rel="noopener">שיעור 1 ב־Lifeprint</a>. נסה לסמן כל משפט מול המצלמה או מול מראה.</p>
+  </section>
+
+  <section class="card">
+    <h2 style="margin:0 0 10px;font-size:20px">המילים בשיעור</h2>
+    <div class="chips" id="chips"></div>
+    <p class="note">מילה שסימנת "ידעתי" צבועה בירוק. הסימון נשמר בדפדפן הזה.</p>
+  </section>
+
+  <section class="card honest">
+    <h2>מה הדף יודע ומה לא</h2>
+    <ul>
+      <li>סימן ב־ASL בנוי מחמישה חלקים: צורת היד, מיקום, תנועה, כיוון כף היד והבעת פנים. היד התלת־ממדית מראה רק את צורת היד, ולפעמים גם את השינוי בה (למשל בהתחלה ובסוף של LEARN).</li>
+      <li>לכן לכל מילה יש קישור לסרטון של מסמן אמיתי. כדאי לצפות בו לפני שמתרגלים.</li>
+      <li>לחלק מהמילים יש יותר מדרך אחת לסמן. כאן מתוארת הצורה הנפוצה.</li>
+      <li>המצלמה לא בודקת את המילים בשיעור הזה, כי היא לא יודעת לזהות תנועה ומיקום.</li>
+    </ul>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="hand3d.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// handshapes used only here (in the same format as hand3d.js poses)
+const UP=[0,4,2,0], CURL=[88,100,55,0];
+const EXTRA={
+  BENT:{f:[[72,6,4,0],[74,6,4,0],[74,6,4,0],[72,6,4,0]],t:[0.8,0.45,0.4,20,20]},
+  FLATO:{f:[[58,22,12,0],[58,22,12,0],[60,22,12,0],[62,24,12,0]],t:[0.1,0.85,0.6,10,10]},
+  NOC:{f:[[52,45,25,0],[52,45,25,0],CURL,CURL],t:[0.15,0.85,0.55,10,10]},
+  OPEN8:{f:[UP,[40,12,6,0],[0,0,0,-6],[0,0,0,-16]],t:[-0.7,0.7,0.1,0,0]}
+};
+if(window.Hand3D) Object.assign(Hand3D.poses,EXTRA);
+const HS={B:'B (כף יד שטוחה, אצבעות צמודות)','5':'5 (כף יד פתוחה, אצבעות פרושות)',H:'H (מורה ואמה צמודות, מצביעות הצידה)',
+  '1':'1 (אצבע מורה זקופה)',S:'S (אגרוף)',A:'A (אגרוף, אגודל בצד)','3':'3 (אגודל, מורה ואמה פתוחים)',NOC:'סגירה של מורה ואמה אל האגודל',
+  G:'G (מורה מצביעה הצידה)',FLATO:'O שטוחה (קצות האצבעות נוגעים באגודל)',BENT:'B כפופה (אצבעות ישרות, כפופות בבסיס)',
+  L:'L (מורה ואגודל פתוחים)',Y:'Y (אגודל וזרת פתוחים)',OPEN8:'8 פתוחה (האמה כפופה קדימה)','8':'8 (האמה נוגעת באגודל)'};
+// [gloss, hebrew, handshapes, location, movement, tip, signasl slug, lifeprint path]
+const W=[
+ ['HELLO','שלום',['B'],'ליד המצח, בצד של היד הדומיננטית','מתחילים עם קצות האצבעות ליד המצח וזזים החוצה והצידה, כמו הצדעה.','','hello','h/hello.htm'],
+ ['NAME','שם',['H'],'מול הגוף, בגובה החזה','שתי ידיים בצורת H. האצבעות של היד הדומיננטית מקישות פעמיים על האצבעות של היד השנייה, ויחד הן יוצרות צורת X.','סימן בשתי ידיים.','name','n/name.htm'],
+ ['YOUR','שלך',['B'],'מול הגוף','כף היד פונה אל האדם שמדברים איתו, ודוחפים אותה מעט קדימה אליו.','MY (שלי) הוא אותה צורה, כשכף היד מונחת על החזה.','your','y/your.htm'],
+ ['MY','שלי',['B'],'על החזה','מניחים את כף היד השטוחה על החזה.','','my','m/my.htm'],
+ ['WHAT','מה',['5'],'מול הגוף, בגובה המותניים','שתי ידיים פתוחות, כפות הידיים כלפי מעלה, ומניעים אותן קלות מצד לצד.','מורידים ומכווצים גבות, כמו בכל שאלת מה, איפה, מי ולמה.','what','w/what.htm'],
+ ['NICE','נחמד (גם: נקי)',['B'],'מול הגוף','כף היד הדומיננטית מחליקה על כף היד השנייה, מהעקב של כף היד עד קצות האצבעות.','סימן בשתי ידיים. הצירוף NICE MEET-you פירושו "נעים להכיר".','nice','n/nice.htm'],
+ ['MEET','לפגוש, להכיר',['1'],'מול הגוף','שתי ידיים בצורת 1, כפות הידיים זו מול זו, ומקרבים אותן עד שהן נפגשות.','כל אצבע היא כאילו אדם אחד, ושניהם נפגשים.','meet','m/meet.htm'],
+ ['YES','כן',['S'],'מול הכתף','האגרוף מהנהן למעלה ולמטה מפרק כף היד, כמו ראש שמהנהן.','','yes','y/yes.htm'],
+ ['NO','לא',['3','NOC'],'מול הכתף','המורה והאמה פתוחות יחד עם האגודל, ונסגרות אליו בתנועה מהירה, כמו מקור שנסגר.','','no','n/no.htm'],
+ ['THANK-YOU','תודה',['B'],'מתחילים בסנטר','קצות האצבעות של כף היד השטוחה נוגעות בסנטר, והיד זזה קדימה ומטה אל האדם שמודים לו.','','thank-you','t/thankyou.htm'],
+ ['PLEASE','בבקשה',['B'],'על החזה','כף היד השטוחה על החזה ומסתובבת בעיגול.','','please','p/please.htm'],
+ ['SORRY','סליחה, מצטער',['A'],'על החזה','האגרוף מונח על החזה ומסתובב בעיגול.','דומה ל־PLEASE, אבל באגרוף במקום כף יד שטוחה.','sorry','s/sorry.htm'],
+ ['DEAF','חירש',['1'],'ליד האוזן והלחי','האצבע המורה נוגעת ליד האוזן ואז ליד הפה (או בסדר ההפוך).','בתרבות החירשים כותבים Deaf באות גדולה כשמדברים על הקהילה והתרבות.','deaf','d/deaf.htm'],
+ ['HEARING','שומע (אדם שאינו חירש)',['G'],'מול הפה','האצבע המורה אופקית מול הפה, ומסתובבת קדימה בעיגולים קטנים.','','hearing','h/hearing.htm'],
+ ['LEARN','ללמוד',['5','FLATO'],'מכף היד השנייה אל המצח','היד הדומיננטית "לוקחת" משהו מכף היד השנייה, כשהאצבעות נסגרות לצורת O שטוחה, ומביאה אותו אל המצח.','סימן בשתי ידיים.','learn','l/learn.htm'],
+ ['SIGN','לסמן, שפת סימנים',['1'],'מול הגוף','שתי האצבעות המורות מסתובבות לסירוגין במעגלים מול הגוף.','סימן בשתי ידיים.','sign','s/sign.htm'],
+ ['UNDERSTAND','להבין',['S','1'],'ליד המצח','מתחילים באגרוף ליד המצח, והאצבע המורה קופצת למעלה.','','understand','u/understand.htm'],
+ ['AGAIN','שוב, עוד פעם',['BENT'],'מול הגוף','היד הדומיננטית כפופה, מתהפכת בקשת ונוחתת עם קצות האצבעות בכף היד השנייה.','סימן בשתי ידיים. שימושי מאוד: "AGAIN, PLEASE" כשלא הבנת.','again','a/again.htm'],
+ ['SLOW','לאט',['B'],'על גב היד השנייה','כף היד הדומיננטית מחליקה לאט על גב כף היד השנייה, מקצות האצבעות אל פרק כף היד.','סימן בשתי ידיים.','slow','s/slow.htm'],
+ ['WHERE','איפה',['1'],'מול הכתף','האצבע המורה זקופה, ומנענעים אותה מצד לצד.','מורידים גבות.','where','w/where.htm'],
+ ['WHO','מי',['L'],'בסנטר','האגודל נוגע בסנטר, והאצבע המורה מתכופפת כמה פעמים.','יש גם גרסה שבה המורה מסתובבת בעיגול מול השפתיים. מורידים גבות.','who','w/who.htm'],
+ ['WHY','למה',['B','Y'],'מתחילים במצח','קצות האצבעות נוגעות במצח, והיד זזה קדימה ומטה ונהיית Y.','מורידים גבות.','why','w/why.htm'],
+ ['LIKE','לחבב, לאהוב (דבר)',['OPEN8','8'],'על החזה','האגודל והאמה מתחילים פתוחים על החזה, ונסגרים זה אל זה כשהיד מתרחקת קדימה.','','like','l/like.htm'],
+ ['GOODBYE','להתראות',['5','BENT'],'מול הכתף','כף היד פתוחה ופונה החוצה, והאצבעות מתקפלות ונפתחות כמה פעמים, כמו נפנוף.','','goodbye','g/goodbye.htm']
+];
+const SENT=[
+ ['HELLO, MY NAME fs-D-A-N-A','שלום, קוראים לי דנה.','רגילה. את השם מאייתים באצבעות.'],
+ ['YOU what-NAME?','איך קוראים לך?','גבות מורדות'],
+ ['NICE MEET-you','נעים להכיר.','חיוך'],
+ ['DEAF YOU?','אתה חירש?','גבות מורמות'],
+ ['HEARING YOU?','אתה שומע?','גבות מורמות'],
+ ['YOU LEARN SIGN, WHERE?','איפה אתה לומד שפת סימנים?','גבות מורדות'],
+ ['YOU LEARN SIGN, WHY?','למה אתה לומד שפת סימנים?','גבות מורדות'],
+ ['YOU LIKE LEARN SIGN?','אתה אוהב ללמוד שפת סימנים?','גבות מורמות'],
+ ['YOUR TEACHER, WHO?','מי המורה שלך?','גבות מורדות'],
+ ['AGAIN, PLEASE. SLOW','שוב בבקשה, לאט.','רגילה'],
+ ['UNDERSTAND YOU?','הבנת?','גבות מורמות'],
+ ['THANK-YOU. GOODBYE','תודה. להתראות.','חיוך']
+];
+let known={}; try{known=JSON.parse(localStorage.getItem('aslWordsKnown')||'{}')}catch{}
+let order=W.map((_,i)=>i), pos=0, cyc=0, tab='cards';
+let V=null; try{if(window.THREE&&window.Hand3D)V=Hand3D.viewer($('stage'))}catch{}
+if(!V)$('stage').innerHTML='<p class="note" style="padding:20px;text-align:center">לא הצלחתי לטעון את היד התלת־ממדית. בדוק חיבור לאינטרנט ורענן.</p>';
+
+function showShapes(list){
+  clearInterval(cyc); let i=0;
+  const draw=()=>{const k=list[i%list.length];if(V)V.show(k);$('hsLine').innerHTML='צורת היד: <b></b>'+(list.length>1?' (מתחלפת במהלך הסימן)':'');$('hsLine').querySelector('b').textContent=list.map(x=>HS[x]||x).join(' ← ');i++};
+  draw(); if(list.length>1) cyc=setInterval(draw,1300);
+}
+function renderChips(){
+  $('chips').innerHTML=W.map((w,i)=>`<button data-i="${i}" class="${i===order[pos]&&tab==='cards'?'on':''} ${known[w[0]]?'k':''}">${w[0]}</button>`).join('');
+}
+function showCard(){
+  const w=W[order[pos]];
+  $('gloss').textContent=w[0]; $('he').textContent=w[1];
+  $('dShape').textContent=w[2].map(x=>HS[x]||x).join(' ← ');
+  $('dLoc').textContent=w[3]; $('dMove').textContent=w[4];
+  $('dTip').hidden=!w[5]; $('dTip').textContent=w[5];
+  $('vid').href='https://www.signasl.org/sign/'+w[6];
+  $('vid2').href='https://www.lifeprint.com/asl101/pages-signs/'+w[7];
+  $('known').textContent=known[w[0]]?'ידעתי ✓ (לחץ לביטול)':'ידעתי ✓';
+  const n=Object.keys(known).filter(k=>known[k]).length;
+  $('knownLine').textContent='מילה '+(pos+1)+' מתוך '+W.length+' · ידעת '+n+' מילים';
+  showShapes(w[2]); renderChips();
+}
+$('prev').onclick=()=>{pos=(pos-1+W.length)%W.length;showCard()};
+$('next').onclick=()=>{pos=(pos+1)%W.length;showCard()};
+$('shuf').onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}pos=0;showCard()};
+$('known').onclick=()=>{const g=W[order[pos]][0];known[g]=!known[g];try{localStorage.setItem('aslWordsKnown',JSON.stringify(known))}catch{};showCard()};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setTab('cards');pos=order.indexOf(+b.dataset.i);showCard()});
+
+// quiz
+let qi=-1, qBag=[], ok=0, all=0, streak=0, answered=false;
+function newQ(){
+  if(!qBag.length){qBag=W.map((_,i)=>i).sort(()=>Math.random()-.5);if(qBag[qBag.length-1]===qi)qBag.unshift(qBag.pop())}
+  qi=qBag.pop(); answered=false; const w=W[qi];
+  $('qLoc').textContent=w[3]; $('qMove').textContent=w[4].replace(new RegExp(w[0],'g'),'…');
+  const others=W.map((_,i)=>i).filter(i=>i!==qi).sort(()=>Math.random()-.5).slice(0,3);
+  $('opts').innerHTML=[qi,...others].sort(()=>Math.random()-.5).map(i=>`<button data-i="${i}"><b>${W[i][0]}</b><small>${W[i][1]}</small></button>`).join('');
+  $('qNext').hidden=true; showShapes(W[qi][2]);
+}
+$('opts').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||answered)return; answered=true;
+  const right=+b.dataset.i===qi; all++; if(right){ok++;streak++}else streak=0;
+  for(const x of $('opts').children){x.disabled=true;if(+x.dataset.i===qi)x.classList.add('ok');else if(x===b)x.classList.add('bad')}
+  $('sOk').textContent=ok;$('sAll').textContent=all;$('sStreak').textContent=streak;$('qNext').hidden=false;$('qNext').focus();
+});
+$('qNext').onclick=newQ;
+
+$('sent').innerHTML=SENT.map(s=>`<tr><td class="gl" data-l="גלוס">${s[0]}</td><td data-l="בעברית">${s[1]}</td><td data-l="הבעת פנים">${s[2]}</td></tr>`).join('');
+
+function setTab(t){
+  tab=t; for(const b of document.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.t===t);
+  $('cardsView').hidden=t!=='cards'; $('quizView').hidden=t!=='quiz';
+  $('mainTop').hidden=t==='sent'; $('sentView').hidden=t!=='sent';
+  if(t==='cards')showCard(); else if(t==='quiz')newQ(); else clearInterval(cyc);
+  renderChips();
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
+setTab('cards');
+}
+</script>
+</body>
+</html>
