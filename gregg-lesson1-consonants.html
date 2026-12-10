@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Assistant:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a patient handwriting teacher next to you, short and specific.
-   IDEA: watch the stroke, trace it, then write it alone; the page reads your pen and says what it saw.
+   IDEA: trace the stroke over a fading guide, then write it alone; the page reads your pen and says what it saw.
    PICTURE: a squared writing pad where each square is one short stroke.
    COLOUR and TYPE: same teal, white cards and coral as the other lessons. Rubik + Assistant.
    LAYOUT: writing pad and coaching card side by side; stacks on narrow screens. */
@@ -52,6 +52,9 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .steps button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,currentColor 18%,transparent);margin-inline-end:6px;font-size:13px}
 .pad{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:light-dark(#fbfdfd,#0e2a32);touch-action:none;user-select:none;-webkit-user-select:none}
 .pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.verdict{position:absolute;top:10px;inset-inline:10px;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;color:#fff;font:600 17px/1.35 Assistant,Arial,sans-serif;pointer-events:none;box-shadow:0 4px 14px rgb(0 0 0/.18)}
+.verdict b{font:700 26px/1 Rubik,Arial,sans-serif;flex:none}
+.verdict.ok{background:var(--ok)}.verdict.bad{background:var(--bad)}
 .pad .hint{position:absolute;bottom:8px;inset-inline:0;text-align:center;font-size:14px;color:var(--mute);pointer-events:none}
 .tools{margin-top:10px;justify-content:space-between}
 /* coach */
@@ -86,7 +89,7 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 <header>
   <a class="back" href="index.html">→ כל התרגולים</a>
   <h1>קצרנות Gregg, שיעור 1: שמונה עיצורים בסיסיים</h1>
-  <p>K, G, R, L, N, M, T, D. לכל אות: צופים איך כותבים אותה, מעתיקים על קו מנחה שהולך ונעלם, ואז כותבים לבד. הדף בודק את מה שכתבת בעט ואומר מה לתקן. הכי נוח עם עט על טאבלט, אבל גם עכבר עובד.</p>
+  <p>K, G, R, L, N, M, T, D. לכל אות: מעתיקים על קו מנחה שהולך ונעלם, ואז כותבים לבד. אחרי כל קו הדף מראה מיד אם הוא תקין, ואם לא, מה לתקן. הכי נוח עם עט על טאבלט, אבל גם עכבר עובד.</p>
 </header>
 <main>
   <section class="card">
@@ -102,11 +105,10 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
   <div class="top">
     <section class="card">
       <div class="steps" id="steps" role="group" aria-label="שלב">
-        <button data-s="watch" class="on"><span class="n">1</span>צפה</button>
-        <button data-s="trace"><span class="n">2</span>העתק על הקו</button>
-        <button data-s="write"><span class="n">3</span>כתוב לבד</button>
+        <button data-s="trace" class="on"><span class="n">1</span>העתק על הקו</button>
+        <button data-s="write"><span class="n">2</span>כתוב לבד</button>
       </div>
-      <div class="pad" id="pad"><canvas id="cv" dir="ltr" aria-label="משטח כתיבה"></canvas><div class="hint" id="padHint"></div></div>
+      <div class="pad" id="pad"><canvas id="cv" dir="ltr" aria-label="משטח כתיבה"></canvas><div class="verdict" id="verdict" hidden></div><div class="hint" id="padHint"></div></div>
       <div class="row tools">
         <div class="row">
           <button id="clear">נקה</button>
@@ -346,7 +348,7 @@ cv.addEventListener('pointerdown',e=>{
   if(locked||!canWrite())return;
   e.preventDefault();clearTimeout(autoT);
   if(overlay){overlay=null;strokes=[]}
-  cv.setPointerCapture(e.pointerId);drawing={id:e.pointerId,pts:[evPt(e)]};strokes.push(drawing.pts);redraw();
+  if(anim){cancelAnimationFrame(anim);anim=0}$('verdict').hidden=true;cv.setPointerCapture(e.pointerId);drawing={id:e.pointerId,pts:[evPt(e)]};strokes.push(drawing.pts);redraw();
 });
 cv.addEventListener('pointermove',e=>{
   if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();
@@ -373,21 +375,20 @@ function drawInk(color){
 
 /* ---------- state ---------- */
 const GUIDE=[.6,.32,.14],NEED=3,KEY='greggL1';
-let mode='lesson',cur='K',step='watch',count=0,anim=0;
+let mode='lesson',cur='K',step='trace',count=0,anim=0;
 let prog={done:{},stats:{}};
 try{prog=Object.assign(prog,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch{}};
 function record(k,ok){const s=prog.stats[k]||(prog.stats[k]={ok:0,bad:0});ok?s.ok++:s.bad++;save()}
 let test=null,read=null;
 
-function canWrite(){return mode==='test'?!!test&&!test.over:mode==='lesson'&&step!=='watch'}
+function canWrite(){return mode==='test'?!!test&&!test.over:mode==='lesson'}
 
 function redraw(){
   const c=col();grid();
   if(mode==='read'){if(read&&read.k)drawSign(read.k,{origin:read.o,arrowMid:false,start:false,color:c.ink,width:4});return}
   if(mode==='lesson'){
-    if(step==='watch'&&!anim)drawSign(cur);
-    if(step==='trace')drawSign(cur,{alpha:GUIDE[Math.min(count,GUIDE.length-1)]});
+    if(step==='trace'&&!anim)drawSign(cur,{alpha:GUIDE[Math.min(count,GUIDE.length-1)]});
   }
   if(overlay){
     drawInk(overlay.pass?c.ok:c.bad);
@@ -397,14 +398,13 @@ function redraw(){
 
 function animate(){
   cancelAnimationFrame(anim);anim=0;
-  if(mode!=='lesson'||step!=='watch'){redraw();return}
+  if(mode!=='lesson'){redraw();return}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){redraw();return}
   const dur=900*L[cur].len+300,pause=900;let t0=performance.now(),loops=0;
   const tick=now=>{
     let e=now-t0;
-    if(e>dur+pause){loops++;t0=now;e=0;if(loops>=3){anim=0;redraw();return}}
-    grid();drawSign(cur,{frac:Math.min(1,e/dur),arrowMid:false});
-    if(e>dur)drawSign(cur);
+    if(e>dur+pause){loops++;t0=now;e=0;if(loops>=1){anim=0;redraw();return}}
+    grid();drawSign(cur,{alpha:.15,arrowMid:false});drawSign(cur,{frac:Math.min(1,e/dur),arrowMid:false});
     anim=requestAnimationFrame(tick);
   };
   anim=requestAnimationFrame(tick);
@@ -430,8 +430,14 @@ function check(){
     if(d>0.38){pass=false;msg=`הצורה נכונה, אבל התרחקת מהקו המנחה. נסה לכתוב ממש עליו, החל מהנקודה הירוקה.`}
   }
   overlay={pass,k,start:raw[0]};locked=true;redraw();
-  showFb(pass?'ok':'bad',msg,r);
+  showFb(pass?'ok':'bad',msg,r);verdict(pass,msg);
   if(mode==='lesson')lessonResult(pass);else testResult(pass,r);
+}
+function verdict(pass,msg){
+  const v=$('verdict');v.className='verdict '+(pass?'ok':'bad');v.innerHTML='';
+  const b=document.createElement('b');b.textContent=pass?'✓':'✗';
+  const t=document.createElement('span');t.textContent=pass?'תקין':msg.split('. ').slice(0,2).join('. ').replace(/\.?$/,'.');
+  v.append(b,t);v.hidden=false;
 }
 function showFb(cls,msg,r){
   const fb=$('fb');fb.className='fb '+cls;
@@ -451,45 +457,40 @@ function lessonResult(pass){
   record(cur,pass);
   if(pass)count++;
   renderDots();
+  locked=false;   // the next pen-down clears this attempt
+  if(count<NEED)return;
+  locked=true;
   setTimeout(()=>{
-    overlay=null;strokes=[];locked=false;
-    if(count>=NEED){
-      if(step==='trace'){setStep('write');showFb('ok','מצוין. עכשיו בלי קו מנחה: כתוב את '+cur+' לבד, 3 פעמים.')}
-      else if(step==='write'){
-        prog.done[cur]=true;save();renderTiles();
-        const nx=ORDER.find(k=>!prog.done[k]);
-        showFb('ok',`סיימת את ${cur}.`+(nx?` האות הבאה: ${nx}.`:' סיימת את כל העיצורים בשיעור. נסה את מבחן הכתיבה ואת הקריאה.'));
-        $('next').hidden=!nx;$('next').textContent=nx?'לאות הבאה: '+nx:'';
-        $('next').onclick=()=>selectLetter(nx);
-        locked=true;
-      }
-    }
-    redraw();
-  },pass?900:1700);
+    if(step==='trace'){setStep('write');showFb('ok','מצוין. עכשיו בלי קו מנחה: כתוב את '+cur+' לבד, 3 פעמים.');return}
+    prog.done[cur]=true;save();renderTiles();
+    const nx=ORDER.find(k=>!prog.done[k]);
+    showFb('ok',`סיימת את ${cur}.`+(nx?` האות הבאה: ${nx}.`:' סיימת את כל העיצורים בשיעור. נסה את מבחן הכתיבה ואת הקריאה.'));
+    $('next').hidden=!nx;$('next').textContent=nx?'לאות הבאה: '+nx:'';
+    $('next').onclick=()=>selectLetter(nx);
+  },1100);
 }
 function setStep(s){
-  step=s;count=0;overlay=null;strokes=[];locked=false;$('next').hidden=true;
+  step=s;count=0;overlay=null;strokes=[];locked=false;$('next').hidden=true;$('verdict').hidden=true;
   document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
   const T=L[cur];
   const instr={
-    watch:`צפה איך כותבים את ${cur}. הנקודה הירוקה היא ההתחלה, והחץ מראה את הכיוון. ${T.tip}`,
-    trace:`כתוב בעט ממש על הקו המנחה, מהנקודה הירוקה בכיוון החץ. הקו ייעלם בהדרגה. צריך ${NEED} הצלחות.`,
+    trace:`${T.tip} כתוב בעט ממש על הקו המנחה, מהנקודה הירוקה בכיוון החץ. הקו ייעלם בהדרגה. צריך ${NEED} הצלחות.`,
     write:`כתוב את ${cur} לבד, בכל מקום על המשטח. השתמש במשבצות כדי לשמור על האורך. צריך ${NEED} הצלחות.`
   }[s];
   $('instr').textContent=instr;
-  $('padHint').textContent=s==='watch'?'':'כתוב כאן';
-  if(s==='watch')showFb('info','כשהבנת את הצורה, עבור לשלב 2.');
-  renderDots();animate();
+  $('padHint').textContent='כתוב כאן';
+  if(s==='trace')showFb('info','אחרי כל כתיבה יופיע מיד אם היא תקינה.');
+  renderDots();redraw();
 }
 function renderDots(){
   const d=$('dots');d.innerHTML='';
-  if(mode!=='lesson'||step==='watch'){d.hidden=true;return}
+  if(mode!=='lesson'){d.hidden=true;return}
   d.hidden=false;const l=document.createElement('span');l.className='lbl';l.textContent='הצלחות:';d.append(l);
   for(let i=0;i<NEED;i++){const x=document.createElement('i');if(i<count)x.className='ok';d.append(x)}
 }
 function selectLetter(k){
   cur=k;$('glyph').textContent=k;$('ltTitle').textContent=L[k].title;$('ltSound').textContent=L[k].sound;
-  renderTiles();placeOrigin();setStep('watch');
+  renderTiles();placeOrigin();setStep('trace');
 }
 
 /* ---------- writing test ---------- */
@@ -570,7 +571,7 @@ function renderTiles(){
   renderStats();
 }
 function setMode(m){
-  mode=m;cancelAnimationFrame(anim);anim=0;overlay=null;strokes=[];locked=false;
+  mode=m;cancelAnimationFrame(anim);anim=0;overlay=null;strokes=[];locked=false;$('verdict').hidden=true;
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
   $('steps').hidden=m!=='lesson';$('replay').hidden=m!=='lesson';$('opts').hidden=m!=='read';
   $('clear').hidden=$('check').hidden=m==='read';
@@ -584,10 +585,10 @@ $('modes').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==mo
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b)setStep(b.dataset.s)};
 $('clear').onclick=()=>{clearTimeout(autoT);if(overlay&&!overlay.pass&&mode==='lesson'){overlay=null;locked=false}if(!locked){strokes=[];overlay=null}redraw()};
 $('check').onclick=check;
-$('replay').onclick=()=>{if(step!=='watch')setStep('watch');else animate()};
+$('replay').onclick=()=>{overlay=null;strokes=[];$('verdict').hidden=true;animate()};
 $('again').onclick=()=>mode==='test'?startTest():startRead();
 dark.addEventListener('change',redraw);
-new ResizeObserver(()=>{resize();if(mode==='lesson'&&step==='watch')animate()}).observe(pad);
+new ResizeObserver(resize).observe(pad);
 
 const firstOpen=ORDER.find(k=>!prog.done[k])||'K';
 cur=firstOpen;resize();setMode('lesson');
