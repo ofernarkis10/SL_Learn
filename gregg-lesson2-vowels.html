@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>קצרנות Gregg, שיעור 2: עיגולי התנועות ומילים ראשונות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Assistant:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient handwriting teacher next to you, short and specific.
+   IDEA: two circles turn the consonants of lesson 1 into real words; trace, then write alone, with a verdict after every word.
+   PICTURE: the same squared writing pad as lesson 1.
+   COLOUR and TYPE: same teal, white cards and coral as the other lessons. Rubik + Assistant.
+   LAYOUT: word list on top, writing pad and coaching card side by side; stacks on narrow screens. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef4f5,#0a1f25);--card:light-dark(#fff,#12313a);--ink:light-dark(#0d2b33,#e6f1f3);
+--mute:light-dark(#4d6a71,#9dbac0);--teal:#0f5566;--coral:#ff6b57;--ok:#17945a;--bad:#c8402f;--line:light-dark(#d5e2e5,#24474f)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Arial,sans-serif}
+header{background:var(--teal);color:#fff;padding:22px max(4vw,16px) 26px}
+header .back{display:inline-block;color:#cfe6eb;font-size:15px;margin-bottom:6px}
+header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1;text-wrap:balance}
+header p{margin:6px 0 0;max-width:72ch;color:#cfe6eb}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;border-radius:0;min-height:42px}.seg button.on{background:var(--teal);color:#fff}
+.lbl{font-size:14px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.tile{min-height:80px;padding:6px 4px;display:grid;justify-items:center;align-content:center;gap:2px;position:relative}
+.tile svg{width:84px;height:40px;overflow:visible}
+.tile svg path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font:700 16px Rubik,Arial,sans-serif;direction:ltr}
+.tile small{font-size:13px;color:var(--mute);line-height:1.1}
+.tile.on{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral) inset}
+.tile .done{position:absolute;top:4px;inset-inline-start:6px;color:var(--ok);font-weight:700;font-size:15px}
+#tiles{max-height:250px;overflow:auto;padding:2px;overscroll-behavior:contain}
+.grp{font:600 15px Rubik,Arial,sans-serif;color:var(--mute);margin:12px 0 6px}
+.grp:first-child{margin-top:0}
+.steps{display:flex;gap:6px;margin:0 0 12px}
+.steps button{flex:1;min-height:46px;font-size:15px}
+.steps button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.steps button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,currentColor 18%,transparent);margin-inline-end:6px;font-size:13px}
+.pad{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:light-dark(#fbfdfd,#0e2a32);touch-action:none;user-select:none;-webkit-user-select:none}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pad .hint{position:absolute;bottom:8px;inset-inline:0;text-align:center;font-size:14px;color:var(--mute);pointer-events:none}
+.verdict{position:absolute;top:10px;inset-inline:10px;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;color:#fff;font:600 17px/1.35 Assistant,Arial,sans-serif;pointer-events:none;box-shadow:0 4px 14px rgb(0 0 0/.18)}
+.verdict b{font:700 26px/1 Rubik,Arial,sans-serif;flex:none}
+.verdict.ok{background:var(--ok)}.verdict.bad{background:var(--bad)}
+.tools{margin-top:10px;justify-content:space-between}
+.big{display:flex;align-items:center;gap:16px}
+.big .glyph{font:700 44px/1 Rubik,Arial,sans-serif;direction:ltr;color:var(--coral);min-width:1.2em;text-align:center}
+.big h2{margin:0;font-size:22px}
+.big p{margin:2px 0 0;color:var(--mute)}
+.sounds{direction:ltr;display:inline-flex;gap:4px;flex-wrap:wrap}
+.sounds span{font:700 15px Rubik,Arial,sans-serif;padding:1px 8px;border-radius:6px;background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.sounds span.v{background:color-mix(in srgb,var(--coral) 22%,transparent)}
+.instr{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--teal) 10%,transparent)}
+.rule{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.dots{display:flex;gap:8px;margin-top:12px;align-items:center}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.dots i.ok{background:var(--ok);border-color:var(--ok)}
+.fb{margin-top:14px;padding:14px;border-radius:12px;min-height:64px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.fb.bad{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb.info{background:color-mix(in srgb,var(--teal) 8%,transparent);color:var(--mute)}
+.fb strong{font-family:Rubik,Arial,sans-serif}
+.meas{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px;color:var(--mute)}
+.meas span b{color:var(--ink);font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.opts button{min-height:56px;font:700 20px Rubik,Arial,sans-serif;direction:ltr}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;color:var(--mute);font-size:15px}
+.stats strong{color:var(--ink);font:600 20px Rubik,Arial,sans-serif}
+.honest ul{margin:0;padding-inline-start:1.2em;color:var(--mute);font-size:15px}
+.honest h2{font-size:18px;margin:0 0 6px}
+.honest li+li{margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">→ כל התרגולים</a>
+  <h1>קצרנות Gregg, שיעור 2: עיגולי התנועות ומילים ראשונות</h1>
+  <p>שני עיגולים, A גדול ו־E קטן, הופכים את העיצורים משיעור 1 למילים. כותבים לפי הצליל ולא לפי האיות: came נכתב K‑A‑M. לכל מילה מעתיקים על קו מנחה ואז כותבים לבד, ואחרי כל כתיבה רואים מיד אם היא תקינה.</p>
+</header>
+<main>
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="modes" role="group" aria-label="סוג תרגול">
+        <button data-m="lesson" class="on">שיעור</button><button data-m="test">מבחן כתיבה</button><button data-m="read">קריאה</button>
+      </div>
+      <span class="lbl" id="tilesLbl"></span>
+    </div>
+    <div id="tiles"></div>
+  </section>
+
+  <div class="top">
+    <section class="card">
+      <div class="steps" id="steps" role="group" aria-label="שלב">
+        <button data-s="trace" class="on"><span class="n">1</span>העתק על הקו</button>
+        <button data-s="write"><span class="n">2</span>כתוב לבד</button>
+      </div>
+      <div class="pad" id="pad"><canvas id="cv" dir="ltr" aria-label="משטח כתיבה"></canvas><div class="verdict" id="verdict" hidden></div><div class="hint" id="padHint"></div></div>
+      <div class="row tools">
+        <div class="row">
+          <button id="clear">נקה</button>
+          <button id="check">בדוק</button>
+          <button id="replay">▶ הדגמה</button>
+          <button id="hint" hidden>רמז</button>
+        </div>
+        <label class="row lbl" style="gap:6px"><input type="checkbox" id="auto" checked> בדיקה אוטומטית כשמרימים את העט</label>
+      </div>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <div class="big">
+        <div class="glyph" id="glyph"></div>
+        <div><h2 id="ltTitle"></h2><p id="ltSound"></p></div>
+      </div>
+      <div class="instr" id="instr"></div>
+      <p class="rule" id="rule"></p>
+      <div class="dots" id="dots"></div>
+      <div class="opts" id="opts" hidden></div>
+      <div class="fb info" id="fb">כאן יופיע המשוב.</div>
+      <div class="row" style="margin-top:12px">
+        <button class="pri" id="next" hidden>הבא</button>
+        <button id="again" hidden>התחל מחדש</button>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+  </div>
+
+  <div class="two">
+    <section class="card honest">
+      <h2>כללי העיגולים</h2>
+      <ul>
+        <li><strong>A הוא עיגול גדול</strong> (הצליל של a ב־cat וב־ate). <strong>E הוא עיגול קטן</strong> (הצליל של e ב־me, ושל i ב־it). בערך פי שניים בגודל.</li>
+        <li><strong>ליד קשת:</strong> העיגול נכתב בתוך הקשת. ב־K ו־G זה עם כיוון השעון, וב־R ו־L נגד כיוון השעון.</li>
+        <li><strong>ליד קו ישר</strong> (לפניו, אחריו, או בין שני קווים באותו כיוון): עם כיוון השעון.</li>
+        <li><strong>בפינה בין שני קווים ישרים</strong> (למשל N ואז T): העיגול נכתב מחוץ לפינה.</li>
+        <li><strong>בין שתי קשתות הפוכות</strong> (R ואז K): העיגול נכתב על הגב של הקשת הראשונה.</li>
+        <li>כל מילה נכתבת בתנועה אחת. העיגול מחובר לקווים, בלי להרים את העט.</li>
+      </ul>
+    </section>
+    <section class="card honest">
+      <h2>איך הבדיקה של מילה עובדת</h2>
+      <ul>
+        <li>הקו שלך מושווה לתבנית של המילה, נקודה מול נקודה ולפי סדר הכתיבה. זה ציון ההתאמה.</li>
+        <li>בנוסף הדף מוצא כל עיגול שכתבת, ובודק את הכיוון שלו (עם השעון או נגדו) ואת הגודל שלו (A או E).</li>
+        <li>כשיש טעות, התבנית הנכונה מוצגת מקווקוות על מה שכתבת, כדי שתראה איפה ההבדל.</li>
+        <li>התבניות נבנות לפי כללי הספר של Gregg משנת 1916. כתב יד אמיתי משתנה, אז הספים סלחניים בכוונה.</li>
+        <li>הסימון של H (נקודה מעל התנועה) יבוא בהמשך. בשיעור הבא: העיצורים שנכתבים כלפי מטה, P, B, F, V, CH, J, SH.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2;
+
+/* ---------- strokes from lesson 1 ---------- */
+const SL=60*Math.PI/180,DEP=0.26;
+const CONS={K:{kind:'arch',len:1},G:{kind:'arch',len:2},R:{kind:'bowl',len:1},L:{kind:'bowl',len:2},
+  N:{kind:'line',len:1},M:{kind:'line',len:2},T:{kind:'slant',len:1},D:{kind:'slant',len:2}};
+const VOW={A:{r:0.3,he:'עיגול גדול'},E:{r:0.15,he:'עיגול קטן'}};
+const curv=k=>!k||!CONS[k]?0:CONS[k].kind==='arch'?-1:CONS[k].kind==='bowl'?1:0;
+function consPts(k){
+  const {kind,len}=CONS[k],o=[];
+  for(let i=0;i<=40;i++){const t=i/40;let x,y;
+    if(kind==='line'){x=t*len;y=0}
+    else if(kind==='slant'){x=t*len*Math.cos(SL);y=t*len*Math.sin(SL)}
+    else if(kind==='arch'){x=t*len;y=DEP*len*Math.sin(Math.PI*t)*(1+.35*t)/1.2}
+    else{x=t*len;y=-DEP*len*Math.sin(Math.PI*t)*(1+.35*(1-t))/1.2}
+    o.push({x,y})}
+  return o;
+}
+const head=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
+const wrapPi=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
+const startHead=k=>{const p=consPts(k);return head(p[0],p[2])};
+const endHead=k=>{const p=consPts(k);return head(p[p.length-3],p[p.length-1])};
+
+/* which way a circle goes, and why (1916 manual, lesson 1) */
+function circleRule(prev,next){
+  const kp=curv(prev),kn=curv(next);
+  if(prev&&next){
+    if(kp&&kn){
+      if(kp===kn)return{s:kp,why:`העיגול בתוך הקשתות של ${prev} ו־${next}`};
+      return{s:kn,why:`בין שתי קשתות הפוכות, העיגול על הגב של ${prev}`};
+    }
+    if(kp)return{s:kp,why:`העיגול בתוך הקשת של ${prev}`};
+    if(kn)return{s:kn,why:`העיגול בתוך הקשת של ${next}`};
+    const t=wrapPi(startHead(next)-endHead(prev));
+    if(Math.abs(t)<0.2)return{s:-1,why:`בין שני קווים ישרים באותו כיוון, העיגול עם כיוון השעון`};
+    return{s:t>0?-1:1,why:`בפינה בין ${prev} ל־${next}, העיגול מחוץ לפינה`};
+  }
+  const c=prev||next,k=curv(c);
+  if(k)return{s:k,why:`העיגול בתוך הקשת של ${c}`};
+  return{s:-1,why:`ליד קו ישר (${c}), העיגול עם כיוון השעון`};
+}
+/* build the outline of a word given as sound tokens, in squares, y up */
+function buildWord(tokens){
+  let pts=[],pos={x:0,y:0};const loops=[];
+  const add=(arr)=>{for(const q of arr){if(pts.length&&Math.hypot(q.x-pts[pts.length-1].x,q.y-pts[pts.length-1].y)<1e-6)continue;pts.push(q)}};
+  const arc=(P,h,s,r,turn)=>{
+    const n=s>0?{x:-Math.sin(h),y:Math.cos(h)}:{x:Math.sin(h),y:-Math.cos(h)};
+    const c={x:P.x+r*n.x,y:P.y+r*n.y},a0=Math.atan2(P.y-c.y,P.x-c.x),o=[],N=Math.max(16,Math.round(turn*r*60));
+    for(let i=0;i<=N;i++){const a=a0+s*turn*i/N;o.push({x:c.x+r*Math.cos(a),y:c.y+r*Math.sin(a)})}
+    return o;
+  };
+  tokens.forEach((tk,i)=>{
+    if(CONS[tk]){add(consPts(tk).map(q=>({x:q.x+pos.x,y:q.y+pos.y})));pos=pts[pts.length-1];return}
+    const prev=CONS[tokens[i-1]]?tokens[i-1]:null,next=CONS[tokens[i+1]]?tokens[i+1]:null;
+    const rule=circleRule(prev,next),r=VOW[tk].r;let o;
+    if(prev&&next){
+      // leave the circle along the next stroke when the turn allows it, otherwise close it and turn a corner
+      const hi=endHead(prev),ho=startHead(next);let T=((rule.s*(ho-hi))%TAU+TAU)%TAU;
+      if(T<0.35*Math.PI)T+=TAU;else if(T<1.5*Math.PI)T=TAU;
+      o=arc(pos,hi,rule.s,r,T);
+    }else{o=arc(pos,prev?endHead(prev):startHead(next),rule.s,r,TAU)}
+    if(!prev&&!pts.length)pos={x:0,y:0};
+    add(o);pos=pts[pts.length-1];
+    loops.push({v:tk,s:rule.s,why:rule.why});
+  });
+  return{pts,loops};
+}
+
+/* ---------- words ---------- */
+const WORDS=[
+  {g:'מילים קצרות: עיגול בהתחלה או בסוף',w:[
+    ['ate','A T','אכל (עבר)'],['eat','E T','לאכול'],['tea','T E','תה'],['day','D A','יום'],['key','K E','מפתח'],['me','M E','אותי'],
+    ['may','M A','אולי, מאי'],['knee','N E','ברך'],['ray','R A','קרן'],['lay','L A','להניח'],['aim','A M','מטרה'],['ache','A K','כאב']]},
+  {g:'עיגול בין שני עיצורים',w:[
+    ['came','K A M','בא (עבר)'],['game','G A M','משחק'],['make','M A K','לעשות'],['take','T A K','לקחת'],['lake','L A K','אגם'],['name','N A M','שם'],
+    ['team','T E M','קבוצה'],['meet','M E T','לפגוש'],['neat','N E T','מסודר'],['need','N E D','צריך'],['deal','D E L','עסקה'],['keen','K E N','נלהב'],
+    ['lean','L E N','רזה'],['read','R E D','לקרוא'],['rake','R A K','מגרפה']]},
+  {g:'מילים עם צירוף GR',w:[['Gregg','G R E G','השם של ממציא השיטה'],['green','G R E N','ירוק'],['great','G R A T','נהדר']]}
+];
+const ALL=[];WORDS.forEach(g=>g.w.forEach(([en,snd,he])=>ALL.push({en,tokens:snd.split(' '),he,grp:g.g})));
+const BASIC=[{en:'A',tokens:['A'],he:'עיגול גדול',grp:'basic'},{en:'E',tokens:['E'],he:'עיגול קטן',grp:'basic'}];
+const ITEMS=[...BASIC,...ALL];
+const OUT={};
+function outline(it){
+  if(OUT[it.en])return OUT[it.en];
+  let o;
+  if(it.tokens.length===1){const r=VOW[it.tokens[0]].r,p=[];for(let i=0;i<=48;i++){const a=-Math.PI/2+TAU*i/48;p.push({x:r*Math.cos(a),y:r+r*Math.sin(a)})}o={pts:p,loops:[{v:it.tokens[0],s:1,why:''}],single:true}}
+  else o=buildWord(it.tokens);
+  return OUT[it.en]=o;
+}
+
+/* ---------- geometry ---------- */
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function pathLen(p){let d=0;for(let i=1;i<p.length;i++)d+=dist(p[i-1],p[i]);return d}
+function resample(pts,n){
+  const p=pts.map(q=>({x:q.x,y:q.y}));
+  if(p.length<2)return Array.from({length:n},()=>({...p[0]}));
+  const I=pathLen(p)/(n-1);if(I===0)return Array.from({length:n},()=>({...p[0]}));
+  let D=0;const out=[{...p[0]}];
+  for(let i=1;i<p.length;i++){
+    const d=dist(p[i-1],p[i]);
+    if(D+d>=I){const t=(I-D)/d;const q={x:p[i-1].x+t*(p[i].x-p[i-1].x),y:p[i-1].y+t*(p[i].y-p[i-1].y)};out.push(q);p.splice(i,0,q);D=0}
+    else D+=d;
+  }
+  while(out.length<n)out.push({...p[p.length-1]});
+  return out.slice(0,n);
+}
+function bbox(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of p){a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}return{x0:a,y0:b,x1:c,y1:d}}
+const centroid=p=>{let x=0,y=0;for(const q of p){x+=q.x;y+=q.y}return{x:x/p.length,y:y/p.length}};
+function area(p,i,j){let a=0;for(let k=i;k<j;k++)a+=p[k].x*p[k+1].y-p[k+1].x*p[k].y;a+=p[j].x*p[i].y-p[i].x*p[j].y;return a/2}
+
+/* find closed loops (circles) in a stroke, in order. p is evenly spaced, in squares */
+function findLoops(p){
+  const step=pathLen(p)/(p.length-1)||1e-6,out=[];
+  let i=0;
+  while(i<p.length-4){
+    let found=null;
+    for(let j=i+4,L=4*step;j<p.length&&L<4.2;j++,L+=step){
+      if(L<0.35)continue;
+      const d=dist(p[i],p[j]);
+      if(d<0.07+0.07*L){
+        // walk forward while the gap keeps shrinking
+        let k=j;while(k+1<p.length&&dist(p[i],p[k+1])<dist(p[i],p[k]))k++;
+        // tighten to the point where the loop really closes
+        let bi=i,bk=k,bd=dist(p[i],p[k]);
+        for(let ii=i;ii<=Math.min(i+20,k-6);ii++)for(let kk=Math.max(ii+6,k-10);kk<=Math.min(p.length-1,k+10);kk++){const dd=dist(p[ii],p[kk]);if(dd<bd-1e-9){bd=dd;bi=ii;bk=kk}}
+        const A=area(p,bi,bk),per=(bk-bi)*step;
+        if(Math.abs(A)>0.012&&Math.abs(A)/(per*per)>0.035){found={i:bi,j:bk,s:Math.sign(A),d:2*Math.sqrt(Math.abs(A)/Math.PI)};}
+        break;
+      }
+    }
+    if(found){out.push(found);i=found.j}else i++;
+  }
+  return out;
+}
+
+/* compare a stroke with a word's outline */
+const NP=96;
+function match(stu,it){
+  const tp=resample(outline(it).pts,NP),sp=resample(stu,NP);
+  const ct=centroid(tp),cs=centroid(sp);
+  let best={d:1e9,s:1};
+  for(let s=0.6;s<=1.6;s+=0.02){
+    let d=0;for(let i=0;i<NP;i++)d+=Math.hypot((sp[i].x-cs.x)/s-(tp[i].x-ct.x),(sp[i].y-cs.y)/s-(tp[i].y-ct.y));d/=NP;
+    if(d<best.d)best={d,s};
+  }
+  return{d:best.d,scale:best.s,ct,cs};
+}
+/* lesson 1 style reading of one consonant stroke */
+function segRead(p,lim=1.4){
+  const a=p[0],b=p[p.length-1],dx=b.x-a.x,dy=b.y-a.y,c=Math.hypot(dx,dy)||1e-6;
+  let mx=0,mn=0;for(const q of p){const v=(dx*(q.y-a.y)-dy*(q.x-a.x))/c;if(v>mx)mx=v;if(v<mn)mn=v}
+  const bend=(mx>-mn?mx:mn)/c,ang=Math.atan2(dy,dx)*180/Math.PI;
+  let kind=null;
+  if(Math.abs(ang)<=32)kind=Math.abs(bend)>=0.1?(bend>0?'arch':'bowl'):'line';
+  else if(ang>32&&ang<95)kind=Math.abs(bend)>=0.16?(bend>0?'arch':'bowl'):'slant';
+  return{kind,len:c<lim?1:2,c,ang};
+}
+const KHE={arch:'קשת כמו גבעה',bowl:'קשת כמו קערה',line:'קו אופקי',slant:'קו עולה באלכסון'};
+function consonantChecks(fine,loops,tokens,scale){
+  const lim=1.4*Math.min(1.25,Math.max(0.8,scale));
+  const groups=[[]];for(const t of tokens){if(VOW[t])groups.push([]);else groups[groups.length-1].push(t)}
+  const cuts=[0];for(const l of loops)cuts.push(l.i,l.j);cuts.push(fine.length-1);
+  const msgs=[];
+  groups.forEach((g,gi)=>{
+    if(g.length!==1)return;
+    const k=g[0],i0=cuts[gi*2],i1=cuts[gi*2+1];
+    if(i1-i0<6)return;
+    const trim=Math.round((i1-i0)*.03),seg=fine.slice(i0+trim,i1-trim+1);
+    const r=segRead(seg,lim),want=CONS[k];
+    const got=Object.keys(CONS).find(x=>CONS[x].kind===r.kind&&CONS[x].len===r.len);
+    if(got===k)return;
+    if(!r.kind){msgs.push(`הקו של ${k} יצא בכיוון לא נכון. ${k} הוא ${KHE[want.kind]}, משמאל לימין${want.kind==='slant'?' וכלפי מעלה':''}.`);return}
+    if(r.kind===want.kind)msgs.push(want.len===1?`ה־${k} ארוך מדי, וכך הוא נקרא ${got}. ${k} קצר, בערך משבצת אחת.`:`ה־${k} קצר מדי, וכך הוא נקרא ${got}. ${k} ארוך, בערך שתי משבצות.`);
+    else msgs.push(`ה־${k} יצא ${KHE[r.kind]}, וכך הוא נקרא ${got}. ${k} הוא ${KHE[want.kind]}.`);
+  });
+  return msgs;
+}
+const dirHe=s=>s<0?'עם כיוון השעון':'נגד כיוון השעון';
+function judge(it,stu){
+  const o=outline(it),m=match(stu,it);
+  const fine=resample(stu,Math.max(60,Math.round(pathLen(stu)/0.03)));
+  const loops=findLoops(fine);
+  const score=Math.max(0,Math.round(100*(1-m.d/0.32)));
+  const r={score,scale:m.scale,loops,m,pass:false,msgs:[]};
+  const want=o.loops;
+  if(loops.length<want.length){
+    r.msgs.push(want.length-loops.length===1?'חסר עיגול, או שהעיגול לא נסגר. סגור את העיגול עד הנקודה שבה התחלת אותו.':`חסרים ${want.length-loops.length} עיגולים, או שהם לא נסגרו.`);
+  }else if(loops.length>want.length){
+    r.msgs.push(`יש עיגול מיותר. במילה ${it.en} יש ${want.length===1?'עיגול אחד':want.length+' עיגולים'}.`);
+  }else{
+    want.forEach((w,i)=>{
+      const g=loops[i],big=g.d/Math.min(1.25,Math.max(0.8,m.scale))>0.44,needBig=w.v==='A';
+      if(!o.single&&g.s!==w.s)r.msgs.push(`העיגול נכתב ${dirHe(g.s)}. כאן צריך ${dirHe(w.s)}: ${w.why}.`);
+      if(big!==needBig)r.msgs.push(needBig?'העיגול קטן מדי, וכך הוא נקרא E. כאן צריך A, עיגול גדול.':'העיגול גדול מדי, וכך הוא נקרא A. כאן צריך E, עיגול קטן.');
+    });
+  }
+  if(!o.single&&loops.length===want.length&&!r.msgs.length)r.msgs.push(...consonantChecks(fine,loops,it.tokens,m.scale));
+  if(!o.single){
+    const specific=r.msgs.length;
+    if(specific){}
+    else if(m.scale<0.68)r.msgs.push('המילה קטנה מדי. כתוב בגודל של המשבצות: קו קצר הוא משבצת אחת.');
+    else if(m.scale>1.5)r.msgs.push('המילה גדולה מדי. קו קצר הוא משבצת אחת.');
+    if(score<55&&!specific)r.msgs.push(`הצורה הכללית רחוקה מהתבנית (${score}%). בדוק את הסדר: ${it.tokens.join('‑')}, ואת האורך והכיוון של כל קו.`);
+  }else{
+    const sz=loops[0]?loops[0].d:0;
+  }
+  r.pass=!r.msgs.length&&(o.single||score>=55);
+  r.msgs=r.msgs.slice(0,2);
+  return r;
+}
+
+/* ---------- canvas ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),pad=$('pad');
+let W=0,H=0,S=60,ox=0,oy=0;
+const dark=matchMedia('(prefers-color-scheme: dark)');
+const col=()=>dark.matches?{ink:'#e6f1f3',grid:'#1d4049',base:'#2f6170',guide:'#5fb2c4',ok:'#3fcf8a',bad:'#ff7a68',coral:'#ff6b57'}:{ink:'#0d2b33',grid:'#e2ecee',base:'#b7cdd2',guide:'#0f5566',ok:'#17945a',bad:'#c8402f',coral:'#ff6b57'};
+function resize(){
+  const r=pad.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  S=Math.round(Math.max(36,Math.min(96,W/8,H/4.6)));
+  placeOrigin();redraw();
+}
+function placeOrigin(){
+  const b=bbox(outline(cur).pts);
+  ox=Math.round((W/2-(b.x0+b.x1)/2*S)/S)*S;
+  oy=Math.round((H/2+(b.y0+b.y1)/2*S)/S)*S;
+}
+const toSq=q=>({x:(q.x-ox)/S,y:(oy-q.y)/S});
+function grid(){
+  const c=col();ctx.clearRect(0,0,W,H);ctx.lineWidth=1;ctx.strokeStyle=c.grid;ctx.beginPath();
+  for(let x=ox%S;x<W;x+=S){ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,H)}
+  for(let y=oy%S;y<H;y+=S){ctx.moveTo(0,y+.5);ctx.lineTo(W,y+.5)}
+  ctx.stroke();
+  ctx.strokeStyle=c.base;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,oy+.5);ctx.lineTo(W,oy+.5);ctx.stroke();
+}
+function polyline(pts,color,w,alpha=1,dash){
+  if(pts.length<2)return;ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';
+  if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(const p of pts)ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();
+}
+function arrow(at,dir,color,size,alpha=1){
+  const a=Math.atan2(dir.y,dir.x);ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.translate(at.x,at.y);ctx.rotate(a);
+  ctx.beginPath();ctx.moveTo(size,0);ctx.lineTo(-size*.7,size*.65);ctx.lineTo(-size*.7,-size*.65);ctx.closePath();ctx.fill();ctx.restore();
+}
+function dot(at,color,r,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.arc(at.x,at.y,r,0,7);ctx.fill();ctx.restore()}
+// draw a word outline; tf maps squares to px
+function drawOutline(it,{tf,frac=1,alpha=1,color,width,start=true,arrows=true,dash}={}){
+  const c=col(),T=tf||(q=>({x:ox+q.x*S,y:oy-q.y*S}));
+  const pts=outline(it).pts.map(T);
+  const n=Math.max(2,Math.round(frac*(pts.length-1))+1),part=pts.slice(0,n);
+  polyline(part,color||c.guide,width||Math.max(4,S*.07),alpha,dash);
+  if(start)dot(pts[0],c.ok,Math.max(5,S*.08),Math.min(1,alpha*1.6));
+  if(frac<1){const i=n-1;arrow(part[i],{x:part[i].x-part[i-1].x,y:part[i].y-part[i-1].y},c.coral,S*.14)}
+  else if(arrows){
+    const L=pathLen(pts);let acc=0;const marks=[.3,.7];let m=0;
+    for(let i=1;i<pts.length-1&&m<marks.length;i++){acc+=dist(pts[i-1],pts[i]);if(acc>=marks[m]*L){arrow(pts[i],{x:pts[i+1].x-pts[i-1].x,y:pts[i+1].y-pts[i-1].y},c.coral,S*.12,Math.min(1,alpha*1.8));m++}}
+  }
+}
+
+/* ---------- pen input ---------- */
+let strokes=[],drawing=null,penSeen=false,autoT=0,overlay=null,locked=false;
+function evPt(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure||.5}}
+cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'&&penSeen)return;
+  if(e.pointerType==='pen')penSeen=true;
+  if(locked||!canWrite())return;
+  e.preventDefault();clearTimeout(autoT);
+  if(anim){cancelAnimationFrame(anim);anim=0}
+  $('verdict').hidden=true;
+  if(overlay){overlay=null;strokes=[]}
+  cv.setPointerCapture(e.pointerId);drawing={id:e.pointerId,pts:[evPt(e)]};strokes.push(drawing.pts);redraw();
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(const ev of (evs.length?evs:[e]))drawing.pts.push(evPt(ev));
+  redraw();
+});
+function endStroke(e){
+  if(!drawing||e.pointerId!==drawing.id)return;drawing=null;
+  if($('auto').checked)autoT=setTimeout(check,800);
+}
+cv.addEventListener('pointerup',endStroke);cv.addEventListener('pointercancel',endStroke);
+['touchstart','touchmove'].forEach(t=>cv.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+function drawInk(color){
+  for(const s of strokes){
+    if(s.length===1){dot(s[0],color,3);continue}
+    ctx.save();ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineJoin='round';
+    for(let i=1;i<s.length;i++){ctx.lineWidth=2+4*(s[i].p||.5);ctx.beginPath();ctx.moveTo(s[i-1].x,s[i-1].y);ctx.lineTo(s[i].x,s[i].y);ctx.stroke()}
+    ctx.restore();
+  }
+}
+
+/* ---------- state ---------- */
+const GUIDE=[.55,.25],NEED=2,KEY='greggL2';
+let mode='lesson',cur=ITEMS[0],step='trace',count=0,anim=0,showHint=false;
+let prog={done:{},stats:{}};
+try{prog=Object.assign(prog,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch{}};
+function record(k,ok){const s=prog.stats[k]||(prog.stats[k]={ok:0,bad:0});ok?s.ok++:s.bad++;save()}
+let test=null,read=null;
+function canWrite(){return mode==='test'?!!test&&!test.over:mode==='lesson'}
+
+function redraw(){
+  const c=col();grid();
+  if(mode==='read'){if(read&&read.it)drawOutline(read.it,{start:false,arrows:false,color:c.ink,width:3.5});return}
+  if(mode==='lesson'&&step==='trace'&&!anim)drawOutline(cur,{alpha:GUIDE[Math.min(count,GUIDE.length-1)]});
+  if(mode==='test'&&showHint&&!overlay)drawOutline(cur,{alpha:.2});
+  if(overlay){
+    drawInk(overlay.pass?c.ok:c.bad);
+    if(!overlay.pass&&overlay.tf)drawOutline(overlay.it,{tf:overlay.tf,alpha:.6,color:c.ok,dash:[7,7],width:3,start:true,arrows:true});
+  }else drawInk(c.ink);
+}
+function animate(){
+  cancelAnimationFrame(anim);anim=0;
+  if(mode!=='lesson'){redraw();return}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){redraw();return}
+  const dur=700+700*pathLen(outline(cur).pts);let t0=performance.now();
+  const tick=now=>{
+    const e=now-t0;
+    if(e>dur+500){anim=0;redraw();return}
+    grid();drawOutline(cur,{alpha:.15,arrows:false});drawOutline(cur,{frac:Math.min(1,e/dur),arrows:false});
+    anim=requestAnimationFrame(tick);
+  };
+  anim=requestAnimationFrame(tick);
+}
+
+/* ---------- checking ---------- */
+function mainStroke(){let best=null,bl=-1;for(const s of strokes){const l=pathLen(s);if(l>bl){bl=l;best=s}}return best}
+function check(){
+  clearTimeout(autoT);
+  if(!strokes.length||!canWrite()||overlay)return;
+  const raw=mainStroke();
+  if(raw.length<3||pathLen(raw)<S*.2){strokes=[];redraw();verdict(false,'הקו קצר מדי. כתוב את המילה בתנועה אחת.');return}
+  const stu=raw.map(toSq);
+  const it=cur;
+  const r=judge(it,stu);
+  const many=strokes.filter(s=>pathLen(s)>S*.25).length>1;
+  if(many){r.pass=false;r.msgs.unshift('הרמת את העט באמצע. מילה נכתבת בתנועה אחת, כולל העיגולים.')}
+  if(mode==='lesson'&&step==='trace'&&r.pass){
+    const tp=resample(outline(it).pts,NP),sp=resample(stu,NP);let d=0;for(let i=0;i<NP;i++)d+=dist(tp[i],sp[i]);d/=NP;
+    if(d>0.4){r.pass=false;r.msgs.push('הצורה נכונה, אבל התרחקת מהקו המנחה. כתוב ממש עליו, מהנקודה הירוקה.')}
+  }
+  // template drawn over the student's ink, at the best fitting scale and place
+  const m=r.m,tf=q=>({x:ox+(m.cs.x+(q.x-m.ct.x)*m.scale)*S,y:oy-(m.cs.y+(q.y-m.ct.y)*m.scale)*S});
+  overlay={pass:r.pass,it,tf};locked=true;redraw();
+  const msg=r.pass?`נכון, זו ${it.tokens.length>1?'המילה':'האות'} ${it.en}.`:r.msgs.join(' ');
+  showFb(r.pass?'ok':'bad',msg,r,it);verdict(r.pass,r.pass?'תקין':r.msgs[0]);
+  if(mode==='lesson')lessonResult(r.pass);else testResult(r.pass);
+}
+function verdict(pass,msg){
+  const v=$('verdict');v.className='verdict '+(pass?'ok':'bad');v.innerHTML='';
+  const b=document.createElement('b');b.textContent=pass?'✓':'✗';const t=document.createElement('span');t.textContent=msg;
+  v.append(b,t);v.hidden=false;
+}
+function showFb(cls,msg,r,it){
+  const fb=$('fb');fb.className='fb '+cls;
+  fb.innerHTML='';const s=document.createElement('strong');s.textContent=cls==='ok'?'✓ ':cls==='bad'?'✗ ':'';fb.append(s,document.createTextNode(msg));
+  if(r){
+    const m=document.createElement('div');m.className='meas';
+    const add=(a,b)=>{const sp=document.createElement('span');sp.append(a+': ');const bb=document.createElement('b');bb.textContent=b;sp.append(bb);m.append(sp)};
+    if(it.tokens.length>1)add('התאמה לתבנית',r.score+'%');
+    add('עיגולים שנמצאו',r.loops.map(l=>(l.d/Math.min(1.25,Math.max(0.8,r.scale))>0.44?'גדול':'קטן')+(it.tokens.length>1?(l.s<0?' ↻':' ↺'):'')).join(', ')||'אין');
+    if(it.tokens.length>1)add('גודל ביחס לתבנית',Math.round(r.scale*100)+'%');
+    fb.append(m);
+  }
+}
+
+/* ---------- lesson ---------- */
+function lessonResult(pass){
+  record(cur.en,pass);if(pass)count++;renderDots();locked=false;
+  if(count<NEED)return;
+  locked=true;
+  setTimeout(()=>{
+    if(step==='trace'){setStep('write');showFb('ok',`מצוין. עכשיו בלי קו מנחה: כתוב את ${cur.en} לבד, ${NEED} פעמים.`);return}
+    prog.done[cur.en]=true;save();renderTiles();
+    const nx=ITEMS.find(x=>!prog.done[x.en]);
+    showFb('ok',`סיימת את ${cur.en}.`+(nx?` הבא בתור: ${nx.en}.`:' סיימת את כל המילים בשיעור. נסה את מבחן הכתיבה ואת הקריאה.'));
+    $('next').hidden=!nx;$('next').textContent=nx?'הבא: '+nx.en:'';$('next').onclick=()=>selectItem(nx);
+  },1100);
+}
+function setStep(s){
+  step=s;count=0;overlay=null;strokes=[];locked=false;$('next').hidden=true;$('verdict').hidden=true;
+  document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+  const word=cur.tokens.length>1;
+  $('instr').textContent=s==='trace'
+    ?`כתוב בעט ממש על הקו המנחה, מהנקודה הירוקה בכיוון החצים${word?', בתנועה אחת':''}. הקו ייעלם בהדרגה. צריך ${NEED} הצלחות.`
+    :`כתוב את ${cur.en} לבד, בכל מקום על המשטח, בגודל של המשבצות. צריך ${NEED} הצלחות.`;
+  $('padHint').textContent='כתוב כאן';
+  if(s==='trace')showFb('info','אחרי כל כתיבה יופיע מיד אם היא תקינה.');
+  renderDots();redraw();
+}
+function renderDots(){
+  const d=$('dots');d.innerHTML='';
+  if(mode!=='lesson'){d.hidden=true;return}
+  d.hidden=false;const l=document.createElement('span');l.className='lbl';l.textContent='הצלחות:';d.append(l);
+  for(let i=0;i<NEED;i++){const x=document.createElement('i');if(i<count)x.className='ok';d.append(x)}
+}
+function soundsHTML(it){
+  const w=document.createElement('span');w.className='sounds';
+  for(const t of it.tokens){const s=document.createElement('span');s.textContent=t;if(VOW[t])s.className='v';w.append(s)}
+  return w;
+}
+function showItemHead(it,{title,sub}={}){
+  $('glyph').textContent=it.en.length>4?'':it.en;
+  $('ltTitle').textContent=title||(it.tokens.length>1?`${it.en}: ${it.he}`:`${it.en}: ${it.he}`);
+  const p=$('ltSound');p.innerHTML='';
+  if(sub!==undefined){p.textContent=sub;return}
+  p.append(it.tokens.length>1?'נכתב לפי הצליל: ':'', soundsHTML(it));
+}
+function ruleText(it){
+  const o=outline(it);
+  if(o.single)return it.en==='A'?'A הוא עיגול גדול, בערך חצי משבצת ברוחב. אפשר להתחיל מלמטה ולסגור אותו עד הסוף.':'E הוא עיגול קטן, בערך חצי מהגודל של A. סוגרים אותו עד הסוף.';
+  return o.loops.map(l=>`${l.v==='A'?'A, עיגול גדול':'E, עיגול קטן'}, ${dirHe(l.s)}: ${l.why}.`).join(' ');
+}
+function selectItem(it,userPick){
+  cur=it;showItemHead(it);$('rule').textContent=ruleText(it);$('rule').hidden=false;
+  renderTiles();placeOrigin();setStep('trace');
+  if(userPick)pad.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+/* ---------- writing test ---------- */
+function pick(prev){
+  const w=ALL.map(x=>{const s=prog.stats[x.en]||{ok:0,bad:0};return x===prev?0:1+3*s.bad/(s.ok+s.bad+1)});
+  let r=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<ALL.length;i++){r-=w[i];if(r<=0)return ALL[i]}return ALL[0];
+}
+function startTest(){test={n:0,ok:0,total:10,over:false};cur=pick();nextTest(true)}
+function nextTest(first){
+  overlay=null;strokes=[];locked=false;showHint=false;$('next').hidden=true;$('again').hidden=true;$('verdict').hidden=true;
+  if(!first){test.n++;cur=pick(cur)}
+  if(test.n>=test.total){
+    test.over=true;
+    showFb(test.ok>=8?'ok':'info',`סיימת: ${test.ok} נכונות מתוך ${test.total}. מילים שטעית בהן יופיעו יותר בפעם הבאה.`);
+    $('again').hidden=false;$('glyph').textContent='✓';$('ltTitle').textContent='המבחן הסתיים';$('ltSound').textContent='';$('hint').hidden=true;redraw();return;
+  }
+  placeOrigin();
+  showItemHead(cur,{title:`כתוב: ${cur.en}`,sub:cur.he});$('rule').hidden=true;$('hint').hidden=false;
+  $('instr').textContent='כתוב את המילה לפי הצליל, בתנועה אחת, בלי קו מנחה. ניסיון אחד לכל מילה. "רמז" מראה את הצלילים ואת התבנית בחיוורון.';
+  showFb('info',`שאלה ${test.n+1} מתוך ${test.total}.`);renderStats();redraw();
+}
+function testResult(pass){
+  record(cur.en,pass);if(pass)test.ok++;renderStats();
+  $('next').hidden=false;$('next').textContent=test.n+1>=test.total?'לתוצאה':'הבא';$('next').onclick=()=>nextTest();
+  if(pass)setTimeout(()=>{if(overlay&&overlay.pass&&mode==='test')nextTest()},1300);
+}
+
+/* ---------- reading ---------- */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function startRead(){read={n:0,ok:0,total:10,it:null,ans:false};nextRead()}
+function nextRead(){
+  $('next').hidden=true;$('again').hidden=true;
+  if(read.n>=read.total){read.it=null;showFb(read.ok>=8?'ok':'info',`סיימת: ${read.ok} נכונות מתוך ${read.total}.`);$('again').hidden=false;$('opts').hidden=true;redraw();return}
+  let it;do{it=ALL[Math.floor(Math.random()*ALL.length)]}while(it===read.it);
+  read.it=it;read.ans=false;cur=it;placeOrigin();
+  $('glyph').textContent='?';$('ltTitle').textContent='איזו מילה כתובה?';$('ltSound').textContent=`שאלה ${read.n+1} מתוך ${read.total}`;
+  $('instr').textContent='קרא את הצורה לפי הסדר: איזה קו, איזה עיגול, ואיזה אורך לפי המשבצות.';$('rule').hidden=true;
+  // distractors: prefer words with the same consonants or the same length
+  const sim=ALL.filter(x=>x!==it).sort((a,b)=>simScore(b,it)-simScore(a,it)+(Math.random()-.5)*1.5).slice(0,3);
+  const o=$('opts');o.innerHTML='';o.hidden=false;
+  for(const x of shuffle([it,...sim])){const b=document.createElement('button');b.textContent=x.en;b.onclick=()=>answerRead(x,b);o.append(b)}
+  showFb('info','בחר תשובה.');renderStats();redraw();
+}
+function simScore(a,b){let s=0;for(const t of a.tokens)if(b.tokens.includes(t))s++;if(a.tokens.length===b.tokens.length)s++;return s}
+function answerRead(x,btn){
+  if(read.ans)return;read.ans=true;const ok=x===read.it;if(ok)read.ok++;record(read.it.en,ok);
+  btn.classList.add(ok?'ok':'bad');
+  if(!ok)[...$('opts').children].find(b=>b.textContent===read.it.en).classList.add('ok');
+  showItemHead(read.it);
+  showFb(ok?'ok':'bad',(ok?'נכון. ':'')+`${read.it.en} נכתב ${read.it.tokens.join('‑')}. ${ruleText(read.it)}`);
+  read.n++;renderStats();
+  $('next').hidden=false;$('next').textContent=read.n>=read.total?'לתוצאה':'הבא';$('next').onclick=nextRead;
+}
+
+/* ---------- chrome ---------- */
+function renderStats(){
+  const s=$('stats');s.innerHTML='';
+  const add=(t,v)=>{const sp=document.createElement('span');sp.append(t+' ');const b=document.createElement('strong');b.textContent=v;sp.append(b);s.append(sp)};
+  if(mode==='test'&&test)add('נכונות:',`${test.ok} / ${Math.min(test.n+(overlay?1:0),test.total)}`);
+  else if(mode==='read'&&read)add('נכונות:',`${read.ok} / ${read.n}`);
+  else add('הושלמו:',`${ITEMS.filter(x=>prog.done[x.en]).length} / ${ITEMS.length}`);
+}
+function svgFor(it){
+  const p=outline(it).pts,b=bbox(p),sc=Math.min(18,76/Math.max(.6,b.x1-b.x0),34/Math.max(.6,b.y1-b.y0));
+  const w=(b.x1-b.x0)*sc,h=(b.y1-b.y0)*sc;
+  const d=p.map((q,i)=>(i?'L':'M')+((q.x-b.x0)*sc-w/2+42).toFixed(1)+' '+((b.y1-q.y)*sc-h/2+20).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 84 40" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+function renderTiles(){
+  const el=$('tiles');el.innerHTML='';
+  const groups=[{g:'קודם: שני העיגולים לבד',items:BASIC},...WORDS.map(g=>({g:g.g,items:ALL.filter(x=>x.grp===g.g)}))];
+  for(const g of groups){
+    const h=document.createElement('div');h.className='grp';h.textContent=g.g;el.append(h);
+    const box=document.createElement('div');box.className='tiles';
+    for(const it of g.items){
+      const b=document.createElement('button');b.className='tile'+(mode==='lesson'&&it===cur?' on':'');
+      b.innerHTML=svgFor(it)+`<b></b><small></small>`+(prog.done[it.en]?'<span class="done" aria-label="הושלם">✓</span>':'');
+      b.querySelector('b').textContent=it.en;b.querySelector('small').textContent=it.tokens.length>1?it.tokens.join('‑'):it.he;
+      b.disabled=mode!=='lesson';b.onclick=()=>selectItem(it,true);box.append(b);
+    }
+    el.append(box);
+  }
+  renderStats();
+}
+function setMode(m){
+  mode=m;cancelAnimationFrame(anim);anim=0;overlay=null;strokes=[];locked=false;$('verdict').hidden=true;
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('steps').hidden=m!=='lesson';$('replay').hidden=m!=='lesson';$('opts').hidden=m!=='read';$('hint').hidden=m!=='test';
+  $('clear').hidden=$('check').hidden=m==='read';
+  $('tiles').hidden=m!=='lesson';$('auto').parentElement.hidden=m==='read';
+  $('next').hidden=true;$('again').hidden=true;$('dots').hidden=m!=='lesson';
+  $('tilesLbl').textContent=m==='lesson'?'בחר מילה. מומלץ לפי הסדר.':m==='test'?'מבחן: 10 מילים באקראי. מילים שטעית בהן מופיעות יותר.':'קריאה: מוצגת מילה בקצרנות, ובוחרים מה כתוב.';
+  $('padHint').textContent=m==='read'?'':'כתוב כאן';
+  renderTiles();
+  if(m==='lesson')selectItem(ITEMS.find(x=>!prog.done[x.en])||ITEMS[0]);else if(m==='test')startTest();else startRead();
+}
+$('modes').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==mode)setMode(b.dataset.m)};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)setStep(b.dataset.s)};
+$('clear').onclick=()=>{clearTimeout(autoT);if(!locked||overlay&&!overlay.pass&&mode==='lesson'){strokes=[];overlay=null;locked=false;$('verdict').hidden=true}redraw()};
+$('check').onclick=check;
+$('replay').onclick=()=>{overlay=null;strokes=[];$('verdict').hidden=true;animate()};
+$('hint').onclick=()=>{showHint=true;const p=$('ltSound');p.innerHTML='';p.append(cur.he+' · ',soundsHTML(cur));redraw()};
+$('again').onclick=()=>mode==='test'?startTest():startRead();
+dark.addEventListener('change',redraw);
+new ResizeObserver(resize).observe(pad);
+resize();setMode('lesson');
+window.__gregg2={judge,outline,findLoops,resample,ALL,ITEMS,buildWord,geom:()=>({ox,oy,S})};
+}
+</script>
+</body>
+</html>
